@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<title>Home Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a tall 3D stage with room tabs above it and the notes for the chosen room beside (desktop) or below (phone). */
+:root{
+  --bg:#F4F2EE; --surface:#FFFFFF; --ink:#22231F; --muted:#66665E; --line:#DCD7CD;
+  --accent:#5B6E4F; --accent-ink:#FFFFFF; --chip:#ECE8E0; --stage:#E7E3DB; --warm:#A8592F;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151613; --surface:#1E1F1B; --ink:#ECEAE3; --muted:#A3A198; --line:#33342E;
+  --accent:#A9BE98; --accent-ink:#141511; --chip:#272823; --stage:#262722; --warm:#E08D5E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151613; --surface:#1E1F1B; --ink:#ECEAE3; --muted:#A3A198; --line:#33342E;
+  --accent:#A9BE98; --accent-ink:#141511; --chip:#272823; --stage:#262722; --warm:#E08D5E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.tabs button,.tool{font:500 13.5px/1 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabs button:focus-visible,.tool:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.schemes{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.sch{display:inline-flex;align-items:center;gap:7px;font:500 13px/1 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 11px 7px 8px;border-radius:999px;cursor:pointer}
+.sch[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sch:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.dots{display:inline-flex}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--surface);margin-left:-4px}.dots i:first-child{margin-left:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(420px,72vh,780px);border-radius:14px;overflow:hidden;background:var(--stage);border:1px solid var(--line)}
+@media (max-width:900px){.stage{height:62vh;min-height:380px}}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.tool{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);padding:8px 11px;font-size:12.5px}
+.tool[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.hint{position:absolute;right:10px;top:10px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--surface) 85%,transparent);
+  padding:6px 10px;border-radius:8px;pointer-events:none;max-width:60%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-50%);font:600 11.5px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;
+  color:#2A2A25;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:6px;white-space:nowrap}
+.lab.zone{background:#5B6E4F;color:#fff;text-transform:none;letter-spacing:.01em;font-size:12px}
+#tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  font-size:13px;padding:6px 9px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:240px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;min-width:0}
+.notes h2{font-family:var(--display);font-size:20px;margin:0 0 6px;text-wrap:balance}
+.notes p{margin:0 0 10px}
+.notes ul{margin:0 0 10px;padding-left:18px}
+.notes li{margin:0 0 6px}
+.notes b{font-weight:600}
+.fine{color:var(--muted);font-size:13px}
+.kz{display:grid;gap:8px;margin:6px 0 10px}
+.kz div{border-left:3px solid var(--accent);padding:2px 0 2px 10px}
+.kz strong{display:block;font-weight:600}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet figure{margin:0;background:var(--surface);border-radius:12px;padding:12px;max-width:min(1100px,100%);max-height:100%;overflow:auto}
+.sheet img{display:block;width:100%;height:auto;border-radius:6px}
+.sheet figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding-top:8px}
+[hidden]{display:none!important}
+.shop{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.shop h2{font-family:var(--display);font-size:22px;margin:0 0 4px}
+.tot{display:flex;flex-wrap:wrap;gap:8px 22px;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.tot span{color:var(--muted)} .tot b{font-family:var(--display);font-size:20px;color:var(--ink);display:block}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.room td{background:var(--chip);font-weight:600}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+a{color:var(--accent)}
+.budget{display:grid;gap:8px;margin:4px 0 16px}
+.bar{height:12px;border-radius:999px;background:var(--chip);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:999px;transition:width .3s}
+.bar.over i{background:var(--warm)}
+.bnum{display:flex;flex-wrap:wrap;gap:6px 22px;font-variant-numeric:tabular-nums}
+.bnum div span{display:block;color:var(--muted);font-size:12.5px}.bnum b{font-family:var(--display);font-size:20px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.room{margin:18px 0 4px;font-family:var(--display);font-size:17px}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.ih{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.ih b{font-weight:600}.ih span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13.5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.opt{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 11px;cursor:pointer;font:inherit;min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--surface)}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.opt:has(.vh:focus-visible){outline:2px solid var(--warm);outline-offset:2px}
+.opt .rt{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.opt .nm{font-weight:600;font-size:13.5px;line-height:1.3}
+.opt .meta{font-size:12.5px;color:var(--muted);line-height:1.35}
+.opt .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.opt .pr{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.stars{color:#C08A2B;font-size:12.5px;white-space:nowrap}
+.tag{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:600;background:var(--accent);color:var(--accent-ink);padding:2px 6px;border-radius:999px}
+.lat{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.basics{font-size:13.5px}.basics li{margin:0 0 4px}
+
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Home Plan</h1>
+      <p class="sub">2 bed, 2 bath · furniture layout v4</p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+  <div class="schemes" id="schemes" role="group" aria-label="Color scheme"><span class="sl">Color scheme</span></div>
+  <p class="fine" id="schemeNote" style="margin:-6px 0 0"></p>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="c" aria-label="3D model of the apartment with furniture"></canvas>
+      <div id="labels"></div>
+      <div id="tip" hidden></div>
+      <div id="loading">Building the 3D model…</div>
+      <div class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a piece to name it</div>
+      <div class="hud">
+        <button class="tool" id="tWalls" aria-pressed="false">Low walls</button>
+        <button class="tool" id="tEve" aria-pressed="false">Evening light</button>
+        <button class="tool" id="tLab" aria-pressed="true">Labels</button>
+        <button class="tool" id="tPlan">2D plan</button>
+      </div>
+    </div>
+    <aside class="notes" id="notes" aria-live="polite"></aside>
+  </div>
+
+  <section class="shop" id="shop"></section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <figure>
+    <img src="plan.png" alt="2D floor plan with the suggested furniture drawn on it">
+    <figcaption><span>2D plan, layout v3. Sizes are estimated from the leasing floor plan.</span><button class="tool" id="closePlan">Close</button></figcaption>
+  </figure>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const stage=$('#stage'), canvas=$('#c');
+if(!window.THREE||!THREE.OrbitControls){$('#loading').textContent='The 3D viewer could not load. Reload the page to try again.';return;}
+
+/* ---------- units: floor-plan pixels -> feet ---------- */
+const S=32, OX=195, OY=215;
+const X=p=>(p-OX)/S, Z=p=>(p-OY)/S;
+
+/* ---------- renderer ---------- */
+const scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+const camera=new THREE.PerspectiveCamera(45,1,0.1,500);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.08; controls.screenSpacePanning=true;
+controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=1.5; controls.maxDistance=160;
+
+/* ---------- palette (feet, sRGB hex) ---------- */
+const C={wall:'#EFEBE4',cap:'#3B3833',trim:'#F7F5F0',carpet:'#B9B0A4',vinyl:'#8D7C6B',tile:'#5E4B3C',
+  cab:'#C4B9A9',counter:'#F0EEE9',steel:'#C4C8CB',black:'#1E1E20',charcoal:'#34332F',
+  oak:'#C39868',oakD:'#A97F53',walnut:'#7A5236',oat:'#E4DACA',oatD:'#D6CAB6',cream:'#F3EEE6',linen:'#E8E1D4',
+  sage:'#86977A',olive:'#6E7A52',rust:'#B0623C',cognac:'#94552F',brass:'#C3A160',leaf:'#4E7344',leaf2:'#628A53',
+  pot:'#D7CDBF',potD:'#3B3936',porcelain:'#FAFAF8',concrete:'#7A5B42',glass:'#BFD5E0'};
+const mats={};
+function M(hex,o){o=o||{};const k=hex+JSON.stringify(o);
+  if(!mats[k]){const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));
+    m.color=new THREE.Color(hex).convertSRGBToLinear();m.userData.hex=hex; if(o.emissive) m.emissive=new THREE.Color(o.emissive).convertSRGBToLinear(); mats[k]=m;}
+  return mats[k];}
+const MET=(h,r)=>M(h,{metalness:.75,roughness:r==null?.32:r});
+const GLASS=M(C.glass,{transparent:true,opacity:.28,roughness:.05,metalness:.1,depthWrite:false});
+
+/* ---------- geometry helpers ---------- */
+function add(m,p){m.castShadow=true;m.receiveShadow=true;(p||scene).add(m);return m;}
+function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return add(m,p);}
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.max(0,Math.min(r,w/2,h/2));
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function rbox(w,h,d,r,mat,x,y,z,p){const b=Math.max(.004,Math.min(r,w*.45,h*.45,d*.45));
+  const g=new THREE.ExtrudeGeometry(rr(w-2*b,h-2*b,b),{depth:Math.max(.002,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});
+  g.center();const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);return add(m,p);}
+function cyl(rt,rb,h,mat,x,y,z,p,seg,open){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28,1,!!open),mat);m.position.set(x,y,z);return add(m,p);}
+function sph(r,mat,x,y,z,p,ws,hs){const m=new THREE.Mesh(new THREE.SphereGeometry(r,ws||20,hs||14),mat);m.position.set(x,y,z);return add(m,p);}
+function G(p){const g=new THREE.Group();(p||scene).add(g);return g;}
+function place(g,px,py,deg,y){g.position.set(X(px),y||0,Z(py));g.rotation.y=(deg||0)*Math.PI/180;return g;}
+const pick=[];
+function named(g,label){g.userData.label=label;pick.push(g);return g;}
+const lamps=[];
+function glow(x,y,z,p,base,dist){const l=new THREE.PointLight(0xffc68a,base,dist||13,2);l.position.set(x,y,z);(p||scene).add(l);l.userData.base=base;lamps.push(l);return l;}
+const texs=[];function tex(w,h,draw,live){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(live){t._redraw=()=>{seed=11;draw(c.getContext('2d'),w,h);t.needsUpdate=true;};texs.push(t);}return t;}
+function plane(w,d,map,x,y,z,p,rot){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map,roughness:.95}));
+  m.rotation.x=-Math.PI/2;if(rot)m.rotation.z=rot;m.position.set(x,y,z);m.receiveShadow=true;(p||scene).add(m);return m;}
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+
+/* ---------- lights ---------- */
+const hemi=new THREE.HemisphereLight(0xffffff,0xd9ccb8,.72);scene.add(hemi);
+const amb=new THREE.AmbientLight(0xffffff,.12);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xfff1df,1.55);sun.position.set(48,62,-6);sun.target.position.set(21,0,12);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:200});
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
+
+/* ---------- floor ---------- */
+const OUTLINE=[[195,215],[780,215],[965,395],[1148,215],[1500,215],[1500,560],[1310,740],[1313,910],[1313,1095],[1225,1095],[1225,1052],[945,1052],[945,1095],[195,1095]];
+(function(){const s=new THREE.Shape();OUTLINE.forEach(([a,b],i)=>i?s.lineTo(X(a),-Z(b)):s.moveTo(X(a),-Z(b)));
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),M(C.carpet,{roughness:1}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);
+  const base=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:false}),M('#BDB6AA'));base.rotation.x=-Math.PI/2;base.position.y=-1.21;base.receiveShadow=true;scene.add(base);
+  const fl=(a,b,c,d,mat)=>box(X(c)-X(a),.03,Z(d)-Z(b),mat,(X(a)+X(c))/2,.015,(Z(b)+Z(d))/2);
+  const vin=M(C.vinyl,{roughness:.7}), til=M(C.tile,{roughness:.65});
+  fl(700,745,945,1095,vin); fl(945,960,1225,1052,vin); fl(600,815,700,1095,vin);
+  fl(195,805,600,1095,til); fl(195,745,335,805,til); fl(485,745,700,815,til);
+  // balcony
+  const b=new THREE.Shape();[[780,215],[965,30],[1148,215],[965,395]].forEach(([a,c],i)=>i?b.lineTo(X(a),-Z(c)):b.moveTo(X(a),-Z(c)));
+  const bm=new THREE.Mesh(new THREE.ExtrudeGeometry(b,{depth:.3,bevelEnabled:false}),M(C.concrete,{roughness:1}));bm.rotation.x=-Math.PI/2;bm.position.y=-.32;bm.receiveShadow=true;scene.add(bm);
+  // balcony railing
+  [[780,215,965,30],[965,30,1148,215]].forEach(([a,c,d,e])=>{const ax=X(a),az=Z(c),bx=X(d),bz=Z(e),L=Math.hypot(bx-ax,bz-az);
+    const g=G();g.position.set((ax+bx)/2,0,(az+bz)/2);g.rotation.y=-Math.atan2(bz-az,bx-ax);
+    box(L,.12,.18,M(C.charcoal),0,3.4,0,g);box(L,.08,.1,M(C.charcoal),0,.2,0,g);
+    for(let t=-L/2+.25;t<L/2;t+=.45)box(.05,3.2,.05,M(C.charcoal),t,1.75,0,g);
+    // string lights
+    for(let t=-L/2+.4;t<L/2;t+=.7){sph(.06,M('#FFE2B0',{emissive:'#FFC877',emissiveIntensity:1.4}),t,3.15-.18*Math.sin((t+L/2)/L*Math.PI*3)**2,0,g,8,6);}
+  });
+})();
+
+/* ---------- walls ---------- */
+const WALLS=[
+ [195,215,305,215,'s'],[305,215,455,215,'w'],[455,215,632,215,'s'],[632,215,750,215,'w'],[750,215,780,215,'s'],
+ [780,215,965,395,'s'],[965,395,1000,361,'s'],[1000,361,1110,253,'g'],[1110,253,1148,215,'s'],
+ [1148,215,1180,215,'s'],[1180,215,1300,215,'w'],[1300,215,1500,215,'s'],[1500,215,1500,560,'s'],
+ [1500,560,1470,588,'s'],[1470,588,1360,693,'w'],[1360,693,1310,740,'s'],
+ [1313,740,1313,770,'s'],[1313,770,1313,865,'w'],[1313,865,1313,1095,'s'],[1313,1095,1225,1095,'s'],
+ [1225,910,1313,910,'s'],[1225,910,1225,925,'s'],[1225,925,1225,1040,'c'],[1225,1040,1225,1052,'s'],
+ [1225,1052,1150,1052,'s'],[1150,1052,1020,1052,'f'],[1020,1052,945,1052,'s'],
+ [945,1005,945,1095,'s'],[945,1095,195,1095,'s'],[195,1095,195,215,'s'],
+ [568,215,568,632,'s'],[300,575,568,575,'c'],[300,575,300,632,'s'],[300,632,568,632,'s'],
+ [568,575,660,575,'s'],[660,575,660,632,'s'],[568,632,660,632,'c'],
+ [660,632,670,632,'s'],[670,632,780,632,'d'],[780,632,790,632,'s'],[790,575,965,575,'c'],[790,575,790,632,'s'],[790,632,965,632,'s'],[965,395,965,632,'s'],
+ [485,632,485,645,'s'],[485,645,485,740,'d'],
+ [195,745,210,745,'s'],[210,745,320,745,'d'],[320,745,335,745,'s'],[335,745,485,745,'c'],
+ [335,745,335,805,'s'],[485,745,485,805,'s'],[335,805,485,805,'s'],[398,805,398,1095,'s'],
+ [485,745,500,745,'s'],[500,745,590,745,'d'],[590,745,700,745,'s'],
+ [600,815,700,815,'s'],[600,815,600,830,'s'],[600,830,600,1000,'c'],[600,1000,600,1095,'s'],
+ [700,745,700,1095,'s'],[700,745,775,745,'s']];
+const T=.4;let wallGroup=null,cut=false;
+function buildWalls(){
+  if(wallGroup){scene.remove(wallGroup);wallGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  wallGroup=new THREE.Group();scene.add(wallGroup);
+  const H=cut?3:8.5, W=M(C.wall), cap=M(C.cap), tr=M(C.trim,{roughness:.6}), dark=M('#4A3B30',{roughness:.6});
+  WALLS.forEach(([x1,y1,x2,y2,t])=>{
+    const ax=X(x1),az=Z(y1),bx=X(x2),bz=Z(y2),L=Math.hypot(bx-ax,bz-az);
+    const g=new THREE.Group();g.position.set((ax+bx)/2,0,(az+bz)/2);g.rotation.y=-Math.atan2(bz-az,bx-ax);wallGroup.add(g);
+    const solid=(y0,y1,len)=>box(len||L+T,y1-y0,T,W,0,(y0+y1)/2,0,g);
+    if(t==='s'){solid(0,H);if(cut)box(L+T,.04,T+.02,cap,0,H+.02,0,g);}
+    else if(t==='w'){
+      if(cut){solid(0,2.4,L);box(L,.6,.08,GLASS,0,2.7,0,g);box(L,.04,T+.02,cap,0,2.42,0,g);}
+      else{solid(0,2.6,L);solid(7,H,L);box(L,4.4,.06,GLASS,0,4.8,0,g);
+        box(L,.12,T+.12,tr,0,2.62,0,g);box(L,.1,T+.04,tr,0,7.0,0,g);box(.1,4.4,T+.04,tr,0,4.8,0,g);
+        box(.1,4.4,T+.04,tr,-L/2+.05,4.8,0,g);box(.1,4.4,T+.04,tr,L/2-.05,4.8,0,g);}
+    }else if(t==='g'){
+      if(cut){box(L,3,.08,GLASS,0,1.5,0,g);}
+      else{solid(7,H,L);box(L,7,.06,GLASS,0,3.5,0,g);box(.12,7,T,tr,0,3.5,0,g);box(.12,7,T,tr,-L/2+.06,3.5,0,g);box(.12,7,T,tr,L/2-.06,3.5,0,g);box(L,.12,T,tr,0,.06,0,g);}
+    }else if(t==='d'){ if(!cut) solid(7,H,L); }
+    else if(t==='c'||t==='f'){
+      const h=cut?Math.min(3,7):7; if(!cut) solid(7,H,L);
+      const mat=t==='f'?M('#F2F0EB',{roughness:.5}):tr;
+      if(t==='c'){box(L/2+.05,h,.12,mat,-L/4,h/2,-.05,g);box(L/2+.05,h,.12,mat,L/4,h/2,.05,g);}
+      else{box(L,h,.18,mat,0,h/2,0,g);if(!cut){sph(.09,MET(C.brass),L/2-.45,3.2,.15,g);sph(.09,MET(C.brass),L/2-.45,3.2,-.15,g);}}
+    }
+  });
+  // chimney mass behind the fireplace
+  const s=new THREE.Shape();[[1320,215],[1500,215],[1500,395]].forEach(([a,b],i)=>i?s.lineTo(X(a),-Z(b)):s.moveTo(X(a),-Z(b)));
+  const ch=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:H,bevelEnabled:false}),W);ch.rotation.x=-Math.PI/2;ch.castShadow=ch.receiveShadow=true;wallGroup.add(ch);
+}
+buildWalls();
+
+/* ---------- textures ---------- */
+const SCHEMES=[
+ {id:'osrb',name:'Oatmeal, sage, rust & beige',a:'#8A9A7B',b:'#B5623A',c:'#E9E0D0',curtain:'#DCCBAE',chair:'#B5623A',rug:'#E6DCCB',rugB:'#CDB896',bed:'#E9E0D0',bedS:'rgba(205,184,150,.45)',bedB:'#8A9A7B',off:'#8A9A7B',offL:'#E9E0D0',run:'#B5623A',runL:'#E9E0D0',art:['#B5623A','#8A9A7B','#DCCBAE','#6F7F62','#E9E0D0'],
+  note:'Your colors: a dark gray sofa that hides dirt, an oatmeal rug, sage and rust pillows, beige curtains, and a rust accent chair as the one bold piece.'},
+ {id:'sage',name:'Sage & rust',a:'#86977A',b:'#B0623C',c:'#F3EEE6',curtain:'#EFE9DD',chair:'#DCD0BC',rug:'#ECE6DA',rugB:null,bed:'#E6DDCE',bedS:'rgba(150,130,100,.28)',bedB:'#C4B293',off:'#8E9B7F',offL:'#E8E0D0',run:'#B66A45',runL:'#E7D9C2',art:['#B0623C','#86977A','#E4C58F','#6E7A52','#D8B98A'],
+  note:'Warm and earthy: sage green and rust on oatmeal, with dark wood and brass. This is the one priced in the list.'},
+ {id:'forest',name:'Forest & mustard',a:'#2F5D4A',b:'#C9962E',c:'#F1EBDD',curtain:'#E9E2D0',chair:'#2F5D4A',rug:'#E9E1CF',rugB:'#2F5D4A',bed:'#EDE6D6',bedS:'rgba(47,93,74,.25)',bedB:'#C9962E',off:'#2F5D4A',offL:'#C9962E',run:'#C9962E',runL:'#2F5D4A',art:['#2F5D4A','#C9962E','#B5653C','#1F3F33','#E3C27A'],
+  note:'Rich and a little festive: deep green, mustard and terracotta. IKEA picks: MAJGULL dark-green curtains, SANELA green and SVARTPOPPEL yellow pillow covers, LUKTVICKER green duvet set.'},
+ {id:'blue',name:'Dusty blue & oak',a:'#7D93A8',b:'#D6C3A0',c:'#F7F5F0',curtain:'#F3F1EB',chair:'#C7D2DC',rug:'#EEEBE4',rugB:'#7D93A8',bed:'#EEF0F1',bedS:'rgba(125,147,168,.3)',bedB:'#AEBBC7',off:'#7D93A8',offL:'#F2EEE6',run:'#7D93A8',runL:'#F2EEE6',art:['#7D93A8','#D6C3A0','#3F5468','#B9C7D4','#E9DCC3'],
+  note:'Light and airy: dusty blue and sand. IKEA picks: VALLKRASSING light blue-gray pillow covers, MATTOXBÄR pale-blue duvet set, white curtains.'},
+ {id:'mono',name:'Charcoal & cream',a:'#3B3B3E',b:'#B8976B',c:'#F4F0E8',curtain:'#EAE5DC',chair:'#2C2C2F',rug:'#E9E4DA',rugB:'#3B3B3E',bed:'#ECE8E0',bedS:'rgba(40,40,44,.22)',bedB:'#3B3B3E',off:'#4A4A4D',offL:'#E9E4DA',run:'#3B3B3E',runL:'#E9E4DA',art:['#2C2C2F','#B8976B','#8A8A86','#E9E4DA','#5C5C5F'],
+  note:'Calm and modern: charcoal, cream and camel. IKEA picks: GINSTMOTT dark-gray curtains, a medium-gray STOENSE rug, black POÄNG cover.'}];
+let P=SCHEMES[0];
+const rugLiving=tex(640,512,(c,w,h)=>{c.fillStyle=P.rug;c.fillRect(0,0,w,h);
+  for(let i=0;i<14000;i++){c.fillStyle=`rgba(120,100,80,${rnd()*.07})`;c.fillRect(rnd()*w,rnd()*h,2,2);}
+  if(P.rugB){c.strokeStyle=P.rugB;c.lineWidth=12;c.strokeRect(30,30,w-60,h-60);}},1);
+const rugBed=tex(512,512,(c,w,h)=>{c.fillStyle=P.bed;c.fillRect(0,0,w,h);c.fillStyle=P.bedS;for(let x=0;x<w;x+=36)c.fillRect(x,0,10,h);
+  c.strokeStyle=P.bedB;c.lineWidth=14;c.strokeRect(10,10,w-20,h-20);},1);
+const rugOffice=tex(256,256,(c,w,h)=>{c.fillStyle=P.off;c.fillRect(0,0,w,h);c.strokeStyle=P.offL;c.lineWidth=4;for(let i=-w;i<w;i+=26){c.beginPath();c.moveTo(i,0);c.lineTo(i+h,h);c.stroke();}},1);
+const runner=tex(256,512,(c,w,h)=>{c.fillStyle=P.run;c.fillRect(0,0,w,h);c.fillStyle=P.runL;for(let y=20;y<h;y+=44)c.fillRect(20,y,w-40,8);c.strokeStyle=P.runL;c.lineWidth=6;c.strokeRect(10,10,w-20,h-20);},1);
+const tvTex=tex(768,432,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#F4B27A');g.addColorStop(.55,'#F7D9B0');g.addColorStop(1,'#7E8E6E');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(255,240,210,.9)';c.beginPath();c.arc(w*.62,h*.5,46,0,7);c.fill();
+  [['#8E8A86',.62,.0],['#5F6E57',.72,.4],['#44513F',.84,.9]].forEach(([col,b,ph])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=8)c.lineTo(x,h*b-28*Math.sin(x/90+ph)-18*Math.sin(x/37+ph*3));c.lineTo(w,h);c.fill();});});
+function artTex(v){return tex(400,520,(c,w,h)=>{const A=P.art;c.fillStyle=v?'#EFE7DA':'#F2ECE2';c.fillRect(0,0,w,h);
+  if(!v){c.fillStyle=A[0];c.beginPath();c.moveTo(70,h-60);c.lineTo(70,230);c.arc(200,230,130,Math.PI,0);c.lineTo(330,h-60);c.fill();
+    c.fillStyle=A[1];c.beginPath();c.arc(260,h-60,95,Math.PI,0);c.fill();c.fillStyle=A[2];c.beginPath();c.arc(150,150,40,0,7);c.fill();}
+  else{c.fillStyle=A[3];c.beginPath();c.moveTo(60,h-70);c.bezierCurveTo(90,200,220,120,330,90);c.lineTo(340,h-70);c.fill();
+    c.fillStyle=A[4];c.fillRect(60,h-150,280,80);c.fillStyle=A[0];c.beginPath();c.arc(280,160,34,0,7);c.fill();}},1);}
+const codeTex=tex(320,192,(c,w,h)=>{c.fillStyle='#1C2128';c.fillRect(0,0,w,h);const cols=['#7FB4E0','#C3D88B','#E0A47F','#B9A3E3','#9AA5B1'];
+  for(let y=14;y<h-8;y+=12){let x=12+(rnd()*3|0)*14;while(x<w-30&&rnd()>.12){const l=12+rnd()*50;c.fillStyle=cols[rnd()*5|0];c.fillRect(x,y,l,5);x+=l+8;if(rnd()<.25)break;}}});
+const chartTex=tex(320,192,(c,w,h)=>{c.fillStyle='#F6F5F2';c.fillRect(0,0,w,h);c.strokeStyle='#5B6E4F';c.lineWidth=4;c.beginPath();for(let x=10;x<w-10;x+=10)c.lineTo(x,h*.7-40*Math.sin(x/40)-x*.15);c.stroke();
+  c.fillStyle='#B0623C';for(let i=0;i<8;i++)c.fillRect(20+i*36,h-20-(20+rnd()*50),20,20+rnd()*50);});
+
+/* ---------- furniture builders (local: width x, height y, depth z, front faces +z) ---------- */
+function legs4(g,w,d,h,mat,inset,r){inset=inset||.2;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>cyl(r||.05,(r||.05)*.75,h,mat,a*(w/2-inset),h/2,b*(d/2-inset),g,10));}
+function plant(g,x,z,sc,y){sc=sc||1;y=y||0;const p=G(g);p.position.set(x,y,z);p.scale.setScalar(sc);
+  cyl(.5,.38,1.1,M(C.pot,{roughness:.6}),0,.55,0,p,24);cyl(.46,.46,.05,M('#4A3A2C'),0,1.07,0,p);
+  cyl(.04,.05,2.3,M('#6B5038'),0,2.1,0,p,8);
+  for(let i=0;i<26;i++){const a=rnd()*Math.PI*2,r=.25+rnd()*.75,hh=1.7+rnd()*2.3;const l=sph(.32+rnd()*.18,M(rnd()>.5?C.leaf:C.leaf2,{roughness:.7}),Math.cos(a)*r*(.5+hh/6),hh,Math.sin(a)*r*(.5+hh/6),p,7,5);l.scale.set(1,.55,1.25);l.rotation.set(rnd(),rnd()*3,rnd());}
+  return p;}
+function smallPlant(g,x,y,z,sc){const p=G(g);p.position.set(x,y,z);p.scale.setScalar(sc||1);cyl(.18,.14,.3,M(C.cream,{roughness:.5}),0,.15,0,p,16);
+  for(let i=0;i<9;i++){const l=sph(.13,M(i%2?C.leaf:C.leaf2),(rnd()-.5)*.25,.38+rnd()*.25,(rnd()-.5)*.25,p,6,5);l.scale.set(1,.6,1.3);l.rotation.set(rnd(),rnd()*3,0);}return p;}
+function tableLamp(g,x,y,z,shade){const p=G(g);p.position.set(x,y,z);sph(.28,M(shade||'#CFC3AE',{roughness:.4}),0,.3,0,p,18,12).scale.set(1,1.1,1);
+  cyl(.03,.03,.5,MET(C.brass),0,.75,0,p,8);cyl(.32,.45,.55,M('#F4ECDD',{emissive:'#FFD9A0',emissiveIntensity:.0,side:THREE.DoubleSide}),0,1.15,0,p,24,true);glow(0,1.05,0,p,.35,10);return p;}
+function books(g,x,y,z,n,rotY){const p=G(g);p.position.set(x,y,z);p.rotation.y=rotY||0;let yy=0;const cols=['#B0623C','#86977A','#E8DFD0','#3E4A5C','#C9A15A'];
+  for(let i=0;i<n;i++){const t=.09+rnd()*.06;rbox(.9-rnd()*.25,t,.62-rnd()*.1,.015,M(cols[i%5]),(rnd()-.5)*.08,yy+t/2,0,p);yy+=t;}return p;}
+
+function lSofa(){const g=new THREE.Group(),f=M('#5E5A55',{roughness:.95}),fd=M('#504C48',{roughness:.95});const W=7.2,D=3.0,CW=2.8,CL=3.03;
+  [[-3.4,-1.3],[3.4,-1.3],[3.4,1.3],[-3.4,4.35],[-.95,4.35],[-.95,1.3]].forEach(([x,z])=>cyl(.06,.045,.3,M(C.walnut),x,.15,z,g,10));
+  rbox(W,.7,D,.1,fd,0,.65,0,g);rbox(CW,.7,CL,.1,fd,-W/2+CW/2,.65,D/2+CL/2,g);
+  rbox(W,2.45,.6,.18,f,0,1.525,-D/2+.3,g);
+  rbox(.5,1.75,D,.2,f,W/2-.25,1.175,0,g);rbox(.5,1.75,D+CL,.2,f,-W/2+.25,1.175,(-D/2+D/2+CL)/2,g);
+  rbox(2.26,.45,5.3,.14,f,-1.96,1.225,1.775,g);[.165,2.115].forEach(x=>rbox(1.9,.45,2.33,.14,f,x,1.225,.275,g));
+  [-2.05,0,2.05].forEach(x=>{const c=rbox(2.0,1.3,.45,.2,f,x,2.1,-.72,g);c.rotation.x=-.12;});
+  const p1=rbox(1.25,1.15,.36,.16,M(C.sage),-2.3,1.95,-.28,g);p1.rotation.z=.1;
+  const p2=rbox(1.1,1.0,.34,.16,M(C.rust),-1.15,1.88,-.22,g);p2.rotation.z=-.06;
+  const p3=rbox(1.2,1.1,.36,.16,M(C.sage),2.35,1.92,-.28,g);p3.rotation.z=-.12;
+  const p4=rbox(1.0,.95,.32,.16,M(C.cream),1.3,1.85,-.2,g);p4.rotation.z=.08;
+  rbox(2.1,.1,1.3,.04,M(C.rust,{roughness:1}),-1.96,1.5,3.7,g);rbox(2.1,.08,1.3,.04,M(C.cream,{roughness:1}),-1.96,1.58,3.55,g);
+  return g;}
+function coffeeTable(){const g=new THREE.Group(),oak=M('#5A4231',{roughness:.6});
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.16,1.2,.16,oak,a*1.34,.6,b*1.34,g));
+  box(2.7,.06,2.7,M('#4E3929'),0,.38,0,g);books(g,-.6,.41,.4,3,.3);rbox(3,.12,3,.04,oak,0,1.26,0,g);
+  rbox(1.5,.06,.9,.03,M('#2E2218',{roughness:.5}),.35,1.35,.25,g);cyl(.14,.12,.32,M(C.cream,{roughness:.4}),.05,1.54,.25,g,18);
+  cyl(.09,.09,.18,M(C.rust,{roughness:.5}),.6,1.47,.25,g,16);books(g,-.75,1.32,-.45,2,.2);smallPlant(g,-.7,1.32,.55,.55);
+  return g;}
+function tvConsole(){const g=new THREE.Group(),wo=M('#E4DACA',{roughness:.6}),dk=M('#BFB29C',{roughness:.8});
+  rbox(4.8,1.95,1.3,.02,wo,0,.975,0,g);
+  [-1.8,-.6,.6,1.8].forEach((x,i)=>{box(1.08,1.7,.05,dk,x,.975,.62,g);
+    if(i===0)rbox(.95,.8,.9,.06,M('#B89A6A',{roughness:1}),x,.55,.2,g);
+    if(i===1)books(g,x-.25,.15,.25,4,Math.PI/2);
+    if(i===2)rbox(.95,.8,.9,.06,M('#B89A6A',{roughness:1}),x,.55,.2,g);
+    if(i===3){cyl(.18,.22,.6,M(C.cream,{roughness:.4}),x,.45,.2,g,16);}});
+  books(g,-1.6,1.95,.0,2,.2);smallPlant(g,-1.9,2.0,0,.9);
+  cyl(.16,.2,.6,M('#2E2C29',{roughness:.4}),1.75,2.25,0,g,18);cyl(.12,.15,.42,M(C.cream,{roughness:.4}),1.35,2.16,.1,g,18);
+  const tv=G(g);tv.position.set(0,4.5,-.55);rbox(4.8,2.75,.12,.03,M('#111',{roughness:.4}),0,0,0,tv);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(4.66,2.62),new THREE.MeshBasicMaterial({map:tvTex,toneMapped:false}));sc.position.z=.065;tv.add(sc);
+  return g;}
+function poang(fabric){const g=new THREE.Group(),bw=M('#D8B98C',{roughness:.5});
+  [-1,1].forEach(a=>{rbox(.12,.12,2.6,.05,bw,a*1.05,.06,.1,g);const f=rbox(.12,.12,1.8,.05,bw,a*1.05,.8,1.1,g);f.rotation.x=1.0;
+    rbox(.12,.12,2.2,.05,bw,a*1.05,1.55,.4,g);const r=rbox(.12,.12,1.4,.05,bw,a*1.05,1.2,-.75,g);r.rotation.x=-.9;});
+  const seat=rbox(1.95,.32,1.7,.14,fabric,0,1.35,.45,g);seat.rotation.x=-.18;
+  const back=rbox(1.95,2.3,.32,.14,fabric,0,2.35,-.6,g);back.rotation.x=-.38;
+  rbox(1.0,.85,.26,.12,M(C.b||'#B0623C'),0,2.0,-.25,g).rotation.x=-.35;return g;}
+function loungeChair(fabric){const g=new THREE.Group(),wal=M(C.oak,{roughness:.5});
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=cyl(.05,.035,1.05,wal,a*1.0,.5,b*.95,g,8);l.rotation.z=a*.12;l.rotation.x=-b*.12;});
+  rbox(2.3,.42,2.15,.14,fabric,0,1.15,.05,g);const back=rbox(2.3,1.7,.45,.18,fabric,0,2.05,-.9,g);back.rotation.x=-.22;
+  [-1,1].forEach(a=>rbox(.22,.12,2.0,.04,wal,a*1.15,1.75,0,g));
+  rbox(.95,.85,.28,.12,M(C.cream),0,1.75,-.55,g).rotation.x=-.25;return g;}
+function arcLamp(){const g=new THREE.Group(),br=MET(C.brass,.3);cyl(.4,.42,.08,br,0,.04,0,g,30);
+  cyl(.03,.03,4.6,br,0,2.35,0,g,8);cyl(.55,.65,1.0,M('#F4EEE3',{side:THREE.DoubleSide,roughness:.7}),0,4.85,0,g,28,true);
+  glow(0,4.6,0,g,.6,14);return g;}
+function fireplace(){const g=new THREE.Group(),wt=M('#F3F2EE',{roughness:.35}),gr=M('#D9D6CF');
+  box(5.6,4.0,1.7,wt,0,2.0,0,g);
+  for(let i=1;i<10;i++){box(.015,3.6,.01,gr,-2.8+i*.56,2.05,.855,g);}for(let j=1;j<7;j++)box(5.6,.015,.01,gr,0,j*.56+.2,.855,g);
+  box(6.2,.2,1.95,M('#F7F6F2',{roughness:.4}),0,4.15,.08,g);box(6.0,.55,2.4,wt,0,.27,.35,g);
+  box(2.8,2.0,.04,M('#151414'),0,1.6,.86,g);
+  const fire=M('#FF8A2A',{emissive:'#FF7A1A',emissiveIntensity:2.2,roughness:1});
+  [[-.5,.5],[0,.75],[.5,.55],[-.2,.4],[.25,.45]].forEach(([x,h])=>{const f=new THREE.Mesh(new THREE.ConeGeometry(.17,h,10),fire);f.position.set(x,.7+h/2,1.0);f.scale.setScalar(.85);g.add(f);});
+  box(1.9,.16,.35,M('#3A2A20'),0,.62,1.0,g);
+  const fl=new THREE.PointLight(0xff8a3a,.9,14,2);fl.position.set(0,1.4,1.3);g.add(fl);fl.userData.base=.9;fl.userData.fire=true;lamps.push(fl);
+  rbox(2.62,3.22,.1,.02,M(C.walnut),0,6.0,-.78,g);
+  const art=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.0),new THREE.MeshStandardMaterial({map:artTex(1),roughness:.9}));art.position.set(0,6.0,-.72);g.add(art);
+  [-1.9,1.9].forEach(x=>cyl(.14,.12,.5,M(x<0?C.rust:'#2E2C29',{roughness:.4}),x,4.5,.1,g,16));smallPlant(g,1.3,4.25,.2,.7);
+  return g;}
+function bedKing(duvet,head){const g=new THREE.Group(),W=6.4,L=6.65;
+  rbox(W,.9,L,.08,M(C.oatD,{roughness:.95}),0,.55,0,g);legs4(g,W,L,.12,M(C.black),.4,.06);
+  for(let i=0;i<9;i++)rbox(W/9-.02,4.4,.38,.12,M(head,{roughness:.95}),-W/2+W/18+i*W/9,2.2,-L/2-.12,g);
+  rbox(W-.15,.85,L-.2,.12,M(C.porcelain,{roughness:.9}),0,1.42,.05,g);
+  rbox(W+.1,.22,L-1.5,.1,M(duvet,{roughness:1}),0,1.95,.75,g);
+  [-1.55,1.55].forEach(x=>{rbox(2.6,.5,1.35,.22,M(C.porcelain),x,2.15,-2.55,g).rotation.x=-.35;rbox(2.3,.45,.9,.2,M(C.linen),x,2.25,-2.05,g).rotation.x=-.25;});
+  rbox(1.5,1.0,.32,.15,M(C.rust),0,2.3,-2.0,g).rotation.x=-.15;
+  rbox(W+.12,.16,1.4,.06,M(C.sage,{roughness:1}),0,2.1,2.4,g);return g;}
+function bedFull(){const g=new THREE.Group(),W=4.6,L=6.3;
+  rbox(W,.8,L,.06,M(C.oak,{roughness:.6}),0,.5,0,g);box(W,3.6,.25,M(C.oak,{roughness:.6}),0,1.8,-L/2-.1,g);
+  for(let i=0;i<5;i++)box(.5,2.4,.05,M(C.oakD),-1.8+i*.9,2.3,-L/2+.04,g);
+  rbox(W-.15,.8,L-.2,.12,M(C.porcelain),0,1.3,.05,g);rbox(W+.08,.2,L-1.4,.1,M(C.sage,{roughness:1}),0,1.8,.72,g);
+  [-1.05,1.05].forEach(x=>rbox(1.9,.45,1.25,.2,M(C.cream),x,1.95,-2.4,g).rotation.x=-.3);rbox(W+.1,.14,1.1,.05,M(C.cream),0,1.95,2.5,g);return g;}
+function daybed(){const g=new THREE.Group(),wt=M('#F4F3EF',{roughness:.5});const W=6.7,D=3.4;
+  rbox(W,1.15,D,.03,wt,0,.62,0,g);[-1.6,1.6].forEach(x=>{box(3.0,.8,.03,M('#ECEBE6'),x,.62,D/2+.01,g);box(.5,.05,.06,M('#BDBDB8'),x,.75,D/2+.04,g);});
+  box(W,1.75,.14,wt,0,2.0,-D/2+.07,g);[-1,1].forEach(a=>box(.14,2.25,D,wt,a*(W/2-.07),1.12,0,g));
+  rbox(W-.3,.5,D-.3,.12,M(C.porcelain),0,1.45,.1,g);rbox(W-.25,.12,D-.6,.05,M(C.sage,{roughness:1}),0,1.75,.2,g);
+  [-2.0,0,2.0].forEach((x,i)=>{const c=rbox(1.8,1.1,.4,.18,M(i===1?C.cream:C.oat),x,2.25,-1.25,g);c.rotation.x=-.15;});
+  rbox(1.0,.9,.3,.15,M(C.rust),-1.0,2.1,-.95,g).rotation.z=.1;return g;}
+function sleeperSofa(){const g=new THREE.Group(),f=M(C.oat,{roughness:.92});const W=4.7,D=3.25;legs4(g,W,D,.35,M(C.walnut),.25,.05);
+  rbox(W,.7,D,.1,f,0,.7,0,g);rbox(W,2.05,.55,.2,f,0,1.7,-D/2+.27,g);[-1,1].forEach(a=>rbox(.42,1.4,D,.2,f,a*(W/2-.21),1.22,0,g));
+  [-.95,.95].forEach(x=>rbox(1.86,.42,D-.6,.14,f,x,1.25,.25,g));[-.95,.95].forEach(x=>{const c=rbox(1.82,1.15,.42,.18,f,x,2.08,-.95,g);c.rotation.x=-.12;});
+  rbox(.95,.85,.3,.15,M(C.sage,{roughness:1}),-1.35,1.9,-.6,g).rotation.z=.1;rbox(.9,.8,.28,.15,M(C.rust),1.35,1.88,-.6,g).rotation.z=-.1;
+  rbox(.5,.1,D-.2,.04,M(C.cream,{roughness:1}),2.15,1.95,0,g);
+  const pts=[[-2.3,1.65],[2.3,1.65],[2.3,5.4],[-2.3,5.4],[-2.3,1.65]].map(([x,z])=>new THREE.Vector3(x,.07,z));
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x7A6A58,dashSize:.35,gapSize:.25}));ln.computeLineDistances();g.add(ln);
+  return g;}
+function gamingChair(){const g=new THREE.Group(),k=M('#2C2C2F',{roughness:.75}),k2=M('#3B3B3F',{roughness:.8}),ac=M(C.oat,{roughness:.9});
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const s=box(1.0,.07,.12,M('#1E1E20',{roughness:.4}),Math.cos(a)*.5,.22,Math.sin(a)*.5,g);s.rotation.y=-a;sph(.08,k,Math.cos(a)*.98,.08,Math.sin(a)*.98,g,8,6);}
+  cyl(.07,.07,1.1,MET('#777',.35),0,.8,0,g,10);
+  rbox(1.8,.32,1.75,.12,k,0,1.5,0,g);[-1,1].forEach(a=>rbox(.28,.22,1.6,.1,k2,a*.85,1.72,0,g));
+  const bk=G(g);bk.position.set(0,1.6,-.85);bk.rotation.x=-.1;
+  rbox(1.6,3.0,.28,.12,k,0,1.6,0,bk);[-1,1].forEach(a=>{const w=rbox(.3,1.7,.34,.1,k2,a*.8,1.4,.04,bk);w.rotation.z=a*.06;});
+  rbox(1.1,.42,.22,.15,ac,0,2.75,.22,bk);rbox(1.1,.5,.2,.15,ac,0,.75,.2,bk);
+  box(.9,.04,.02,M(C.oat),0,2.35,.15,bk);
+  [-1,1].forEach(x=>{box(.1,.65,.1,M('#1E1E20'),x*.98,1.95,.05,g);rbox(.3,.09,1.0,.04,M('#1E1E20'),x*.98,2.3,.1,g);});return g;}
+function nightstand(w){const g=new THREE.Group(),wal=M(C.walnut,{roughness:.55});w=w||1.75;
+  rbox(w,1.9,1.5,.05,wal,0,1.15,0,g);legs4(g,w,1.5,.2,MET(C.brass,.4),.15,.03);
+  box(w-.2,.03,.02,M('#5A3C28'),0,1.15,.76,g);sph(.05,MET(C.brass),0,1.55,.77,g,8,6);sph(.05,MET(C.brass),0,.8,.77,g,8,6);return g;}
+function dresser(){const g=new THREE.Group(),wal=M('#F2F1EC',{roughness:.5});const W=5.3,H=2.9,D=1.45;
+  rbox(W,H-.35,D,.05,wal,0,.35+(H-.35)/2,0,g);legs4(g,W,D,.35,M(C.black),.2,.05);
+  for(let r=0;r<3;r++)for(let c=0;c<2;c++){const x=-W/4+c*W/2,y=.62+r*.82;box(W/2-.12,.74,.03,M('#E9E7E1',{roughness:.5}),x,y,D/2+.01,g);sph(.06,MET(C.brass),x,y,D/2+.05,g,8,6);}
+  books(g,-1.8,H,0,2,.1);smallPlant(g,1.9,H,0,.8);cyl(.25,.18,.7,M(C.rust,{roughness:.4}),1.2,H+.35,0,g,16);
+  return g;}
+function desk(){const g=new THREE.Group();rbox(4.7,.12,1.75,.03,M(C.oak,{roughness:.5}),0,2.45,0,g);
+  [[-2.2,0],[2.2,0]].forEach(([x])=>{box(.08,2.38,.08,M(C.black),x,1.19,-.7,g);box(.08,2.38,.08,M(C.black),x,1.19,.7,g);box(.08,.08,1.4,M(C.black),x,.1,0,g);});
+  [[-1.05,.22,chartTex],[1.05,-.22,codeTex]].forEach(([x,ry,t])=>{const m=G(g);m.position.set(x,2.51,-.45);m.rotation.y=ry;
+    box(.7,.04,.45,M('#2B2B2D'),0,.02,0,m);box(.08,.9,.06,M('#2B2B2D'),0,.47,-.12,m);rbox(2.05,1.22,.08,.02,M('#151517'),0,1.18,-.05,m);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.95,1.12),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));s.position.set(0,1.18,-.005);m.add(s);});
+  rbox(1.45,.05,.5,.02,M('#E9E5DE'),0,2.54,.35,g);rbox(.2,.05,.32,.04,M('#E9E5DE'),.95,2.54,.4,g);
+  const dl=G(g);dl.position.set(-2.0,2.51,-.35);cyl(.2,.2,.05,MET(C.brass),0,.03,0,dl,18);const arm=cyl(.025,.025,1.4,MET(C.brass),0,.7,0,dl,8);
+  const hd=cyl(.08,.22,.35,MET(C.brass),.18,1.38,0,dl,16,true);hd.rotation.z=-.6;glow(.25,1.25,0,dl,.25,8);
+  smallPlant(g,1.95,2.51,-.5,.9);cyl(.08,.08,.32,M(C.rust),1.65,2.67,.2,g,14);return g;}
+function officeChair(){const g=new THREE.Group(),k=M('#2A2A2C',{roughness:.6});for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const s=box(.9,.06,.1,k,Math.cos(a)*.45,.2,Math.sin(a)*.45,g);s.rotation.y=-a;sph(.07,k,Math.cos(a)*.88,.08,Math.sin(a)*.88,g,8,6);}
+  cyl(.06,.06,1.2,MET('#888',.4),0,.8,0,g,10);rbox(1.75,.3,1.65,.12,k,0,1.55,0,g);const b=rbox(1.6,2.0,.18,.1,M('#3A3A3D',{roughness:.7}),0,2.8,-.82,g);b.rotation.x=-.12;
+  [-.85,.85].forEach(x=>{box(.08,.6,.08,k,x,1.9,0,g);rbox(.2,.08,.9,.03,k,x,2.2,.05,g);});return g;}
+function loveseat(fab){const g=new THREE.Group(),f=M(fab,{roughness:.9});const W=5.1,D=2.75;legs4(g,W,D,.35,M(C.walnut),.25,.05);
+  rbox(W,.65,D,.1,f,0,.68,0,g);rbox(W,2.0,.55,.2,f,0,1.65,-D/2+.27,g);[-1,1].forEach(a=>rbox(.5,1.45,D,.22,f,a*(W/2-.25),1.25,0,g));
+  [-1,1].forEach(a=>rbox(2.0,.42,D-.6,.14,f,a*1.0,1.2,.25,g));[-1,1].forEach(a=>{const c=rbox(1.95,1.15,.42,.18,f,a*1.0,2.05,-.82,g);c.rotation.x=-.12;});
+  rbox(1.05,.95,.32,.15,M(C.cream),-1.4,1.9,-.45,g).rotation.z=.1;rbox(1.0,.9,.3,.15,M(C.rust),1.45,1.88,-.42,g).rotation.z=-.1;return g;}
+function diningSet(){const g=new THREE.Group(),oak=M('#B98A5E',{roughness:.55}),wt=M(C.walnut,{roughness:.5});
+  cyl(1.85,1.85,.13,wt,0,2.45,0,g,56);cyl(.28,.38,2.25,wt,0,1.25,0,g,24);cyl(.95,1.05,.12,wt,0,.06,0,g,36);
+  cyl(.42,.32,.12,M(C.cream,{roughness:.4}),0,2.58,0,g,24);[[-.18,0],[.15,.12],[.1,-.15]].forEach(([x,z],i)=>sph(.13,M(['#E6A23A','#B3242B','#9DB54A'][i]),x,2.72,z,g,12,10));
+  smallPlant(g,.6,2.52,-.45,.6);
+  [45,135,225,315].forEach(a=>{const r=a*Math.PI/180;const c=G(g);c.position.set(Math.cos(r)*2.05,0,Math.sin(r)*2.05);c.rotation.y=Math.atan2(-Math.cos(r),-Math.sin(r));
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>cyl(.045,.035,1.5,oak,x*.62,.75,z*.62,c,8));
+    rbox(1.45,.12,1.45,.05,oak,0,1.52,0,c);
+    const bk=new THREE.Mesh(new THREE.TorusGeometry(.72,.05,8,30,Math.PI),oak);bk.rotation.x=Math.PI/2;bk.rotation.z=Math.PI;bk.position.set(0,2.75,-.0);bk.position.z=-.0;add(bk,c);bk.position.set(0,2.75,0);
+    [-.72,.72].forEach(x=>cyl(.04,.04,1.25,oak,x,2.12,0,c,8));cyl(.035,.035,1.25,oak,0,2.12,-.72,c,8);});
+  const pd=G(g);cyl(.012,.012,1.9,M(C.black),0,7.55,0,pd,6);
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(.95,28,14,0,Math.PI*2,0,Math.PI/2),M('#C8A879',{side:THREE.DoubleSide,roughness:1}));sh.position.y=5.7;add(sh,pd);
+  sph(.14,M('#FFF1D2',{emissive:'#FFD9A0',emissiveIntensity:1.5}),0,5.75,0,pd,10,8);glow(0,5.5,0,pd,.55,14);return g;}
+function shoeBench(){const g=new THREE.Group(),oak=M('#26262A',{roughness:.5});rbox(2.0,.12,1.15,.03,oak,0,1.5,0,g);box(1.9,.06,1.05,oak,0,.45,0,g);
+  [-1,1].forEach(a=>box(.1,1.45,1.1,oak,a*.95,.75,0,g));rbox(1.9,.18,1.05,.07,M(C.sage),0,1.65,0,g);
+  [[-.6,M('#2D2B29')],[-.15,M('#E9E4DA')],[.35,M(C.cognac)],[.7,M('#2D2B29')]].forEach(([x,m])=>{rbox(.32,.22,.85,.08,m,x,.6,0,g);});
+  const mr=G(g);mr.position.set(0,4.8,-.62);cyl(1.05,1.05,.07,MET(C.brass,.35),0,0,0,mr,40).rotation.x=Math.PI/2;cyl(.97,.97,.08,M('#DCE4E8',{roughness:.08,metalness:.3}),0,0,.01,mr,40).rotation.x=Math.PI/2;return g;}
+function bookshelfWallArt(v,w,h){const g=new THREE.Group();rbox(w+.22,h+.22,.1,.02,M(C.oak),0,0,-.05,g);const a=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:artTex(v),roughness:.9}));a.position.z=.005;g.add(a);return g;}
+function curtain(len){const g=new THREE.Group(),m=M('#EFE9DD',{roughness:1});for(let i=0;i<6;i++)box(.17,7.6,.06,m,-.42+i*.17,3.95,(i%2)*.09,g);return g;}
+
+/* ---------- curtains on windows ---------- */
+[[305,215,455,215,0,1],[632,215,750,215,0,1],[1180,215,1300,215,0,1],[1470,588,1360,693,-.69,-.73],[1313,770,1313,865,-1,0],[1000,361,1110,253,.7,.7]].forEach(([a,b,c,d,nx,nz])=>{
+  const ax=X(a),az=Z(b),bx=X(c),bz=Z(d),L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,off=.45;
+  const ang=-Math.atan2(uz,ux);
+  [[-1,ax-ux*.55,az-uz*.55],[1,bx+ux*.55,bz+uz*.55]].forEach(([s,x,z])=>{const g=curtain();g.position.set(x+nx*off,0,z+nz*off);g.rotation.y=ang;scene.add(g);});
+  const rod=cyl(.03,.03,L+1.8,M(C.black),(ax+bx)/2+nx*off,7.95,(az+bz)/2+nz*off,scene,8);rod.rotation.z=Math.PI/2;rod.rotation.y=ang;
+});
+
+/* ---------- LIVING ---------- */
+plane(10.3,8.0,rugLiving,X(1165),.04,Z(508));
+named(place(G().add(lSofa()),1020,515,90),'IKEA FRIHETEN sleeper sectional, dark gray. Opens to a bed for guests.');
+named(place(G().add(coffeeTable()),1163,468,0),'TRANERED coffee table, dark wood');
+named(place(G().add(tvConsole()),1471,482,-90),'65-inch TV on the wall over a KALLAX TV unit (TV later)');
+named(place(G().add(poang(M('#DCD0BC',{roughness:.95}))),1240,292,-23),'POÄNG accent chair (later)');
+named(place(G().add(arcLamp()),998,385,0),'Brass floor lamp with a white shade');
+named(place(G().add(fireplace()),1392,326,-45),'Fireplace with art above the mantel');
+named(plant(scene,X(1418),Z(592),1.05),'Tall faux plant (later)');
+(function(){const a=bookshelfWallArt(0,2.3,3.0);a.position.set(X(972)+.02,5.3,Z(470));a.rotation.y=Math.PI/2;scene.add(a);named(a,'Large framed print above the sofa');
+  const b=bookshelfWallArt(1,1.6,2.1);b.position.set(X(972)+.02,4.9,Z(560));b.rotation.y=Math.PI/2;scene.add(b);named(b,'Small framed print');})();
+
+/* ---------- DINING + ENTRY ---------- */
+named(place(G().add(diningSet()),1215,800,0),'Round walnut dining table (about 45 in), 4 pine chairs and a rattan pendant');
+named(place(G().add(shoeBench()),982,1022,180),'Black shoe bench with a round gold mirror above it');
+box(3.0,.04,1.9,M('#8A7A62',{roughness:1}),X(1085),.05,Z(1022));
+
+/* ---------- MAIN BEDROOM ---------- */
+plane(7.5,7.9,rugBed,X(372),.04,Z(395));
+named(place(G().add(bedKing(C.cream,C.oat)),318,395,90),'King bed with a beige upholstered headboard');
+named(place(G().add(nightstand()),232,264,90),'Walnut nightstand');
+named(place(G().add(nightstand()),232,526,90),'Walnut nightstand');
+tableLamp(scene,X(232),2.1,Z(264));tableLamp(scene,X(232),2.1,Z(526));
+named(place(G().add(dresser()),534,385,-90),'LILLBERGET six-drawer dresser, white');
+named(place(G().add(arcLamp()),538,252,0),'Floor lamp');
+named(plant(scene,X(250),Z(690),.9),'Plant');
+
+/* ---------- OFFICE / GUEST ---------- */
+plane(4.0,4.4,rugOffice,X(770),.04,Z(450));
+named(place(G().add(desk()),604,318,90),'Sit/stand desk against the left wall. The window is on your right, so no sun in your eyes or on the screens.');
+named(place(G().add(gamingChair()),668,318,-90),'Secretlab TITAN Evo gaming chair');
+named(place(G().add(sleeperSofa()),904,486,-90),'Small sofa bed (about 56 in). The dashed outline is the bed pulled out.');
+named(place(G().add(arcLamp()),930,392,0),'Floor lamp');
+named(plant(scene,X(860),Z(318),.75),'Plant');
+(function(){const a=bookshelfWallArt(1,1.8,2.3);a.position.set(X(958)-.02,5.0,Z(482));a.rotation.y=-Math.PI/2;scene.add(a);})();
+
+/* ---------- KITCHEN ---------- */
+const K=G();named(K,'Kitchen');
+(function(){const cab=M(C.cab,{roughness:.6}),top=M(C.counter,{roughness:.45}),kick=M('#3A3733'),st=M('#F5F5F2',{roughness:.35}),blk=M('#F5F5F2',{roughness:.3});
+  const base=(x0,x1,z0,z1)=>{box(x1-x0,2.55,z1-z0,cab,(x0+x1)/2,.35+1.275,(z0+z1)/2,K);box(x1-x0-.1,.35,z1-z0-.1,kick,(x0+x1)/2,.175,(z0+z1)/2,K);
+    box(x1-x0+.1,.13,z1-z0+.1,top,(x0+x1)/2,2.965,(z0+z1)/2,K);};
+  const upper=(x0,x1,z0,z1,y0,y1)=>box(x1-x0,y1-y0,z1-z0,cab,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,K);
+  const seamZ=(x,z0,z1,y0,y1)=>{for(let z=z0+1.25;z<z1-.2;z+=1.25)box(.02,y1-y0-.1,.02,M('#CFC9BE'),x,(y0+y1)/2,z,K);};
+  // left run
+  base(16.14,18.6,19.69,20.78);base(16.14,18.6,23.28,24.84);base(16.14,23.28,24.84,27.3);
+  seamZ(18.61,23.28,24.84,.4,2.9);
+  for(let x=17.3;x<23.2;x+=1.3)box(.02,2.5,.02,M('#CFC9BE'),x,1.65,24.83,K);
+  // handles
+  [[18.62,20.2],[18.62,24.0]].forEach(([x,z])=>box(.04,.04,.5,MET(C.black,.4),x,2.6,z,K));
+  for(let x=16.9;x<23.2;x+=1.3)box(.5,.04,.04,MET(C.black,.4),x,2.6,24.82,K);
+  // uppers
+  upper(16.14,17.24,19.69,20.78,4.6,7.6);upper(16.14,17.24,23.28,24.84,4.6,7.6);upper(16.14,23.28,26.2,27.3,4.6,7.6);
+  upper(16.14,18.45,16.9,19.6,6.3,7.6);upper(16.14,17.4,20.78,23.28,6.45,7.6);
+  for(let x=17.3;x<23.2;x+=1.3)box(.02,2.9,.02,M('#CFC9BE'),x,6.1,26.19,K);
+  // fridge
+  const fr=rbox(2.3,6.0,2.7,.06,st,17.3,3.0,18.25,K);named(fr,'Refrigerator (white) · cold storage');box(.02,.03,2.6,M('#D8D8D4'),18.46,4.0,18.25,K);
+  box(.08,2.2,.06,M('#DADAD6'),18.52,2.4,17.1,K);box(.08,1.2,.06,M('#DADAD6'),18.52,4.8,17.1,K);
+  // range
+  const rg=G(K);named(rg,'Electric range');box(2.45,2.95,2.5,st,17.37,1.475,22.03,rg);box(2.45,.08,2.5,M('#F5F5F2',{roughness:.3}),17.37,2.99,22.03,rg);
+  box(.3,.55,2.5,st,16.3,3.3,22.03,rg);box(.04,1.2,1.9,M('#1A1A1C',{roughness:.2}),18.61,1.4,22.03,rg);box(.12,.06,1.9,M('#D0D0CC'),18.7,2.3,22.03,rg);named(rg,'Electric coil range (white)');
+  rbox(.04,.9,.5,.02,M(C.sage,{roughness:1}),18.74,1.85,22.6,rg);
+  [[16.75,21.45],[16.75,22.6],[17.95,21.45],[17.95,22.6]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.27,.03,6,28),M('#3A3A3A'));t.rotation.x=Math.PI/2;t.position.set(x,3.04,z);rg.add(t);});
+  // microwave over range
+  const mw=G(K);named(mw,'Range hood (white)');box(1.6,.5,2.5,st,16.95,6.2,22.03,mw);box(.02,.08,2.3,M('#CFCFCB'),17.76,6.0,22.03,mw);
+  const cm=G(K);named(cm,'Countertop microwave (the unit has a range hood, not a built-in microwave)');rbox(1.5,.95,1.25,.05,M('#2B2B2D',{roughness:.4}),16.95,3.52,25.75,cm);box(.03,.62,.85,M('#111',{roughness:.1}),17.71,3.52,25.6,cm);
+  // peninsula: dishwasher + sink
+  base(21.0,23.3,16.6,21.88);box(.25,.55,5.3,cab,23.2,3.3,19.24,K);box(1.05,.1,5.45,top,23.65,3.6,19.24,K);
+  const dw=G(K);named(dw,'Dishwasher (white)');box(.04,2.45,2.15,st,20.98,1.65,17.75,dw);box(.06,.05,1.6,M('#D0D0CC'),20.93,2.7,17.75,dw);
+  const sk=G(K);named(sk,'Double sink · trash, recycling and cleaning supplies go underneath');box(1.6,.05,2.35,MET('#AEB3B7',.25),22.05,3.035,20.3,sk);
+  box(1.4,.06,1.0,M('#6F7478'),22.05,3.04,19.72,sk);box(1.4,.06,1.0,M('#6F7478'),22.05,3.04,20.88,sk);
+  const fa=G(sk);fa.position.set(23.05,3.03,20.3);cyl(.05,.06,1.1,MET(C.black,.3),0,.55,0,fa,10);const sp=cyl(.035,.035,.7,MET(C.black,.3),-.32,1.08,0,fa,8);sp.rotation.z=Math.PI/2;
+  cyl(.09,.08,.38,M(C.sage,{roughness:.3}),22.95,3.22,21.3,sk,14);
+})();
+/* kitchen utensils */
+const KU=(fn,label)=>{const g=G(K);fn(g);named(g,label);return g;};
+KU(g=>{g.position.set(16.75,3.04,21.45);cyl(.36,.36,.55,MET('#D5D8DB',.25),0,.28,0,g,24);cyl(.34,.34,.07,MET('#B9BDC0',.25),0,.59,0,g,24);
+  rbox(.75,.07,.12,.03,M(C.black),.6,.6,0,g);cyl(.05,.06,.14,M(C.black),0,.7,0,g,10);},'Pressure cooker (back burner)');
+KU(g=>{g.position.set(17.95,3.04,22.6);const b=new THREE.Mesh(new THREE.SphereGeometry(.44,24,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M('#2E2A27',{side:THREE.DoubleSide,roughness:.5,metalness:.4}));b.position.y=.44;add(b,g);
+  [-1,1].forEach(a=>{const h=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,12,Math.PI),M('#2E2A27'));h.position.set(a*.48,.4,0);h.rotation.z=a>0?-Math.PI/2:Math.PI/2;add(h,g);});},'Kadai');
+KU(g=>{g.position.set(17.95,3.04,21.45);cyl(.28,.26,.32,MET('#D5D8DB',.25),0,.16,0,g,22,false);const hd=box(.6,.05,.08,M(C.black),.55,.28,0,g);},'Tea pan');
+KU(g=>{g.position.set(16.75,3.04,22.6);cyl(.44,.44,.04,M('#2B2826',{metalness:.4,roughness:.5}),0,.02,0,g,30);box(.5,.04,.08,M(C.walnut),.66,.03,0,g);},'Tawa');
+KU(g=>{g.position.set(16.62,3.04,23.7);cyl(.2,.18,.55,M(C.cream,{roughness:.35}),0,.28,0,g,18);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const s=cyl(.022,.022,1.0,M(i%2?C.walnut:C.black),Math.cos(a)*.08,.75,Math.sin(a)*.08,g,6);s.rotation.set(Math.sin(a)*.18,0,Math.cos(a)*.18);
+    box(.14,.18,.03,M(i%2?C.walnut:C.black),Math.cos(a)*.17,1.25,Math.sin(a)*.17,g);}},'Utensil holder: spatulas, ladles, tongs');
+KU(g=>{g.position.set(17.55,3.04,23.75);cyl(.36,.36,.2,MET('#DADDE0',.2),0,.1,0,g,32);cyl(.37,.37,.03,MET('#C5C9CC',.2),0,.215,0,g,32);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=i?.22:0;cyl(.08,.08,.02,M(['#C7922F','#B23A1F','#E2C14A','#6B4A2B','#3E2A1E','#D97B2B','#8A6B3E'][i]),Math.cos(a)*r,.23,Math.sin(a)*r,g,12);}},'Masala dabba (spice box) beside the stove');
+KU(g=>{g.position.set(16.55,3.04,24.38);[[0,0,'#C98A2B'],[.28,.1,'#9AA63A']].forEach(([x,z,c])=>{cyl(.1,.1,.62,M(c,{transparent:true,opacity:.8,roughness:.1}),x,.31,z,g,14);cyl(.04,.04,.12,M(C.black),x,.68,z,g,8);});},'Cooking oils');
+KU(g=>{g.position.set(16.55,3.04,20.2);[-.3,0,.3].forEach((z,i)=>{cyl(.15,.15,.42-i*.06,M(C.cream,{roughness:.4}),0,.21-i*.03,z,g,16);cyl(.155,.155,.06,M(C.oak),0,.44-i*.06,z,g,16);});},'Canisters: salt, sugar, tea');
+KU(g=>{g.position.set(19.6,3.04,25.9);rbox(1.5,.07,1.0,.03,M(C.oak,{roughness:.5}),0,.035,0,g);sph(.12,M('#C2362B',{roughness:.4}),-.4,.17,-.15,g,12,10);sph(.11,M('#C2362B',{roughness:.4}),-.25,.16,.15,g,12,10);
+  sph(.14,M('#8E5A78',{roughness:.4}),.3,.19,0,g,12,10);box(.55,.015,.08,MET('#D0D3D6',.2),.1,.08,.32,g);box(.2,.04,.06,M(C.black),-.25,.09,.32,g);},'Prep zone: cutting board');
+KU(g=>{g.position.set(20.75,3.04,26.75);const b=box(.5,.75,.55,M(C.walnut,{roughness:.5}),0,.38,0,g);b.rotation.x=.3;for(let i=0;i<4;i++){const h=box(.07,.35,.1,M(C.black),-.15+i*.1,.85,-.12,g);h.rotation.x=.3;}},'Knife block');
+KU(g=>{g.position.set(18.3,3.04,26.6);rbox(.6,.5,.5,.06,M('#F2F0EC',{roughness:.4}),0,.25,0,g);cyl(.17,.2,.6,MET('#D8DBDE',.2),0,.8,0,g,18);cyl(.12,.12,.08,M(C.black),0,1.13,0,g,14);
+  cyl(.04,.04,.04,M('#2F8E4E'),0,.3,.26,g,8).rotation.x=Math.PI/2;},'Mixer grinder (corner)');
+KU(g=>{g.position.set(21.9,3.04,26.6);cyl(.38,.36,.5,M('#F4F2EE',{roughness:.35}),0,.25,0,g,26);const l=new THREE.Mesh(new THREE.SphereGeometry(.37,26,10,0,Math.PI*2,0,Math.PI/2),M('#F4F2EE',{roughness:.35}));l.scale.y=.45;l.position.y=.5;add(l,g);
+  box(.3,.15,.04,M('#3A3A3A'),0,.3,.37,g);cyl(.04,.04,.06,M(C.black),0,.68,0,g,8);},'Rice cooker');
+KU(g=>{g.position.set(22.8,3.04,26.5);cyl(.3,.3,.05,M(C.black),0,.03,0,g,24);cyl(.24,.28,.62,MET('#DADDE0',.2),0,.37,0,g,24);cyl(.18,.24,.08,M(C.black),0,.72,0,g,20);
+  const h=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,6,14,Math.PI),M(C.black));h.position.set(-.27,.4,0);h.rotation.z=Math.PI/2;add(h,g);const s=cyl(.035,.06,.3,MET('#DADDE0',.2),.32,.5,0,g,10);s.rotation.z=-.9;},'Electric kettle');
+KU(g=>{g.position.set(22.0,3.04,17.6);const w=MET('#C9CDD0',.3);box(1.3,.05,.9,w,0,.03,0,g);[[-.6,-.42],[.6,-.42],[-.6,.42],[.6,.42]].forEach(([x,z])=>box(.03,.4,.03,w,x,.22,z,g));
+  for(let i=0;i<5;i++){const p=cyl(.36,.36,.03,M(i%2?C.cream:'#E3DED4',{roughness:.3}),-.45+i*.18,.42,-.05,g,26);p.rotation.x=Math.PI/2;p.rotation.z=.12;}
+  cyl(.12,.1,.28,M(C.sage,{roughness:.3}),.45,.19,.22,g,14);cyl(.12,.1,.28,M(C.rust,{roughness:.3}),.45,.19,-.15,g,14);},'Dish rack over the dishwasher');
+KU(g=>{g.position.set(23.75,3.65,17.4);const b=new THREE.Mesh(new THREE.SphereGeometry(.38,22,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M(C.oak,{side:THREE.DoubleSide,roughness:.5}));b.scale.y=.6;b.position.y=.23;add(b,g);
+  [['#E6A23A',0,0],['#C2362B',.13,.08],['#9DB54A',-.12,.06],['#E6A23A',.02,-.14]].forEach(([c,x,z])=>sph(.11,M(c,{roughness:.45}),x,.22,z,g,12,10));
+  const ban=cyl(.05,.05,.45,M('#E9C64A'),.05,.32,.1,g,8);ban.rotation.z=1.2;},'Fruit bowl');
+smallPlant(K,23.75,3.65,19.0,.7);
+plane(2.1,4.5,runner,19.8,.05,22.3);
+
+/* ---------- BATHS + LAUNDRY ---------- */
+(function(){const wh=M(C.porcelain,{roughness:.25});
+  const tub=(x0,x1)=>{const g=G();named(g,'Bathtub with a linen shower curtain');rbox(x1-x0,1.8,2.7,.12,wh,(x0+x1)/2,.9,25.9,g);box(x1-x0-.6,.04,2.1,M('#DCE3E6',{roughness:.2}),(x0+x1)/2,1.79,25.95,g);
+    for(let i=0;i<10;i++)box((x1-x0)/10,5.0,.05,M('#EFE9DD',{roughness:1}),x0+(i+.5)*(x1-x0)/10*(i<5?.65:1),4.3,24.62+(i%2)*.07,g);
+    const rod=cyl(.025,.025,x1-x0,MET('#BBB'),(x0+x1)/2,6.9,24.6,g,8);rod.rotation.z=Math.PI/2;};
+  tub(.45,6.1);tub(6.75,12.3);
+  const toilet=(px,py,deg)=>{const g=place(G(),px,py,deg);named(g,'Toilet');rbox(1.5,1.1,.65,.1,wh,0,2.0,-.75,g);rbox(1.25,.8,1.55,.25,wh,0,1.05,.1,g);cyl(.3,.38,.7,wh,0,.35,0,g,18);};
+  toilet(350,953,-90);toilet(445,953,90);
+  const vanity=(px,py,deg,mx)=>{const g=place(G(),px,py,deg);named(g,'Vanity and mirror');rbox(3.0,2.6,1.9,.04,M('#9A7552',{roughness:.55}),0,1.5,0,g);box(3.05,.12,1.95,M('#E9E1D0',{roughness:.3}),0,2.86,0,g);
+    const b=sph(.45,wh,0,2.84,.05,g,20,10);b.scale.set(1,.25,.8);cyl(.03,.03,.5,MET('#B9BCBE'),0,3.15,-.65,g,8);
+    box(3.0,2.9,.04,M('#DCE4E8',{roughness:.08,metalness:.3}),0,4.75,-.95,g);box(2.6,.12,.2,MET('#B9BCBE'),0,6.45,-.88,g);
+    [-.9,-.3,.3,.9].forEach(x=>sph(.11,M('#FFF6E4',{emissive:'#FFE9C4',emissiveIntensity:.8}),x,6.38,-.75,g,10,8));
+    rbox(1.6,.04,.9,.02,M(C.sage,{roughness:1}),0,.03,2.3,g);};
+  vanity(355,865,-90);vanity(441,865,90);
+  const lau=G();named(lau,'Washer and dryer, side by side, reached from the second bath');
+  [20.6,23.2].forEach(z=>{rbox(2.4,3.1,2.45,.08,M('#F4F4F2',{roughness:.4}),14.2,1.55,z,lau);const d=cyl(.75,.75,.06,M('#B8C1C7',{roughness:.15}),13.0,1.4,z,lau,30);d.rotation.z=Math.PI/2;box(.05,.25,2.2,M('#D7DADC'),13.0,2.9,z,lau);});
+  box(2.4,.08,5.2,M(C.oak),14.2,5.0,21.9,lau);[[21,C.cream],[21.8,C.sage],[22.6,C.cream]].forEach(([z,c])=>rbox(1.4,.7,.7,.1,M(c),14.2,5.4,z,lau));
+  const wh2=cyl(.75,.75,5,M('#ECECEA',{roughness:.4}),14.2,2.5,25.9,lau,28);
+})();
+
+/* ---------- BALCONY ---------- */
+(function(){const g=G();named(g,'Optional balcony set (+$100), string lights');const k=M(C.charcoal,{roughness:.5});
+  const t=G(g);t.position.set(X(965),-.02,Z(175));cyl(.95,.95,.06,k,0,2.35,0,t,30);cyl(.05,.05,2.3,k,0,1.17,0,t,8);cyl(.5,.5,.05,k,0,.03,0,t,20);
+  smallPlant(t,.2,2.38,.1,.6);
+  [[915,150],[1015,150]].forEach(([px,py])=>{const c=place(G(g),px,py,0,-.02);c.rotation.y=Math.atan2(X(965)-X(px),Z(175)-Z(py));
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>cyl(.035,.035,1.5,k,a*.55,.75,b*.55,c,6));rbox(1.3,.08,1.3,.03,k,0,1.52,0,c);
+    rbox(1.3,1.4,.08,.03,k,0,2.3,-.62,c);rbox(1.1,.15,1.1,.06,M(C.sage),0,1.62,0,c);});
+  plant(g,X(965),Z(85),.7).position.y=-.02;
+})();
+
+/* ---------- labels ---------- */
+const labelsEl=$('#labels');
+const LABELS=[
+ ['Main bedroom',X(330),Z(450)],['Office · guest room',X(760),Z(470)],['Living room',X(1250),Z(560)],['Dining',X(1215),Z(900)],
+ ['Kitchen',X(830),Z(960)],['Bath',X(300),Z(900)],['Bath',X(520),Z(900)],['Laundry',X(650),Z(1050)],['Balcony',X(965),Z(260)],
+ ['Entry',X(1085),Z(990)],['Hall',X(700),Z(690)]].map(([t,x,z])=>({t,v:new THREE.Vector3(x,.5,z),views:['overview','plan']}));
+const ZONES=[['Cold storage',17.3,6.6,18.25],['Cooking',17.4,4.1,22.0],['Spices · oils · utensils',17.0,3.9,24.1],['Prep',19.6,3.9,25.9],
+ ['Tea · rice cooker · kettle',22.3,4.1,26.6],['Cleanup · dish rack',22.3,3.9,18.6]].map(([t,x,y,z])=>({t,v:new THREE.Vector3(x,y,z),views:['kitchen'],zone:1}));
+const allLabels=LABELS.concat(ZONES);
+allLabels.forEach(l=>{l.el=document.createElement('div');l.el.className='lab'+(l.zone?' zone':'');l.el.textContent=l.t;labelsEl.appendChild(l.el);});
+let showLabels=true;
+
+/* ---------- views ---------- */
+const NOTE={
+overview:`<h2>Whole home</h2><p>Two bedrooms, two baths, about 1,000 sq ft. Drag to turn the model, scroll or pinch to zoom, right-drag or two-finger drag to move it. Tap any piece to see what it is.</p>
+<ul><li><b>Living room:</b> L-shaped sofa against the wall, a coffee table in the middle, and the TV straight across from you.</li>
+<li><b>Dining:</b> round table by the side window, out of the path from the front door.</li>
+<li><b>Kitchen:</b> set up in zones. Open the Kitchen view.</li>
+<li><b>Main bedroom:</b> king bed, two nightstands, dresser. No TV.</li>
+<li><b>Office:</b> desk on the side wall so the window is beside you, a gaming chair, and a loveseat sofa bed for guests.</li></ul>
+<p><b>What's already in the apartment</b> (from the unit's listing photos): warm off-white walls, greige textured carpet, white trim and doors, a white kitchen with gray-washed oak cabinets, a white-tile corner fireplace, and a stained wood balcony deck. The furniture colors are picked to sit on top of that: oatmeal and dark wood for warmth, sage and rust as accents, brass and black for detail.</p>
+<p class="fine">Sizes are estimated from the leasing floor plan (990 sq ft). Confirm room measurements before buying the big pieces.</p>`,
+plan:`<h2>Top-down plan</h2><p>The same layout from above, with the walls cut low so every room shows. Use <b>2D plan</b> for the flat drawing.</p>
+<p class="fine">Scale: about 32 floor-plan pixels to a foot, so treat sizes as close estimates.</p>`,
+living:`<h2>Living room</h2><ul>
+<li><b>L-shaped sofa</b> against the bedroom wall, chaise toward the dining side. The middle of the room stays open.</li>
+<li><b>Coffee table</b> about 36 in, with a tray, a candle, a couple of books and a small plant on top.</li>
+<li><b>TV</b> on the wall straight across from the sofa, over a KALLAX TV unit. It's about 14 ft away. The list has a 65-inch; a 75-inch suits that distance a little better for about $170 more.</li>
+<li><b>Fireplace</b> on your left from the sofa, with art above the mantel. An accent chair sits beside it.</li>
+<li><b>Wow pieces:</b> rust and sage pillows on the dark gray sofa, the brass floor lamp, beige curtains hung high and wide, and a tall plant by the window. The art in the model is for later. Framed photos of your own work just as well.</li></ul>`,
+sofa:`<h2>From the sofa</h2><p>This is about what you'll see sitting on the sofa: the TV straight ahead, the fireplace and accent chair to your left, the balcony door behind your left shoulder.</p>`,
+kitchen:`<h2>Kitchen</h2><p>Set up as zones so cooking flows from fridge to stove to sink.</p><div class="kz">
+<div><strong>Cold storage · fridge</strong>Groceries land on the short counter next to it. Everyday canisters live there.</div>
+<div><strong>Cooking · stove</strong>Pressure cooker, kadai, tawa and pans in the lower cabinet beside the stove. Rarely used pots go in the cabinet above the range hood. The unit has no built-in microwave, so a countertop one sits in the back corner.</div>
+<div><strong>Spices · oils · utensils</strong>Masala dabba, oils and a utensil holder on the counter just right of the stove. Spare spices in the cabinet above.</div>
+<div><strong>Prep · long back counter</strong>Cutting board and knife block. Mixing bowls and mixer-grinder jars in the cabinets below. Mixer grinder at the left end.</div>
+<div><strong>Tea · rice · kettle</strong>Rice cooker and kettle at the right end. Tea, coffee and sugar in the cabinet above them. Plates, bowls and glasses in the uppers next to that.</div>
+<div><strong>Cleanup · peninsula</strong>Sink, dishwasher, dish rack. Trash, recycling and cleaning supplies under the sink.</div></div>
+<p class="fine">Dry goods (rice, dal, atta) go in the corner cabinets. Bulk refills go in the cabinet above the fridge.</p>`,
+dining:`<h2>Dining</h2><ul><li>Round walnut table, about 45 in, seats four. It sits by the side window, so the walk from the front door to the hall stays clear.</li>
+<li>Rattan pendant over the table. Use a plug-in swag pendant, so nothing gets hardwired.</li>
+<li>The peninsula doubles as a serving counter.</li></ul>`,
+bedroom:`<h2>Main bedroom</h2><ul><li><b>King bed</b> (76×80 in) with the headboard on the left wall, away from the window.</li>
+<li>Walnut nightstand and lamp on each side.</li><li><b>Dresser</b> (white, six drawers) on the opposite wall, with a vase and books on top. No TV.</li>
+<li><b>Floor lamp</b> in the corner by the window, since the room has no ceiling light.</li><li>Rug under the lower two-thirds of the bed. About 2.8 ft of walking space between the bed and the dresser.</li>
+<li>The bedroom's own bath is through the door at the bottom left.</li></ul>`,
+office:`<h2>Office · guest room</h2><ul><li><b>Desk</b> against the left wall, so the window is on your right. No sun in your eyes, no glare on the screens, and daylight still reaches the desk.</li>
+<li><b>Gaming chair</b> at the desk. The monitor upgrade is on the later list, since you already have monitors.</li>
+<li><b>Small sofa bed</b> on the right wall, about 4 ft 8 in wide. It opens to a bed close to full size for guests; the dashed outline shows it open.</li>
+<li>Day to day there's about 5 ft of open floor between the chair and the sofa.</li>
+<li><b>Floor lamp</b> beside the sofa, since the room has no ceiling light.</li></ul>`,
+baths:`<h2>Baths and laundry</h2><ul><li>The main bath opens from the bedroom. The second bath opens from the hall.</li>
+<li>The washer and dryer are side by side, reached from the second bath, with a shelf above for detergent and towels.</li>
+<li>Linen shower curtains, sage bath mats and towels in cream and rust so the baths match the rest of the home.</li></ul>`,
+balcony:`<h2>Balcony</h2><p>Small bistro table, two chairs, a plant and warm string lights on the railing. Reached through the glass door from the living room.</p>`};
+const VIEWS=[
+ ['overview','Whole home'],['plan','Top-down plan'],['living','Living room'],['sofa','From the sofa'],['kitchen','Kitchen'],
+ ['dining','Dining'],['bedroom','Main bedroom'],['office','Office · guest'],['baths','Baths · laundry'],['balcony','Balcony']];
+const CAM={
+ living:{p:[X(1010),8.2,Z(770)],t:[X(1290),1.4,Z(440)],cut:false,fov:60},
+ sofa:{p:[X(1035),3.6,Z(470)],t:[X(1497),3.9,Z(400)],cut:false,fov:60},
+ kitchen:{p:[27.2,8.6,25.2],t:[19.2,2.4,22.0],cut:false,fov:58},
+ dining:{p:[24.6,6.8,14.4],t:[X(1215),1.8,Z(800)],cut:false,fov:58},
+ bedroom:{p:[10.6,7.6,11.2],t:[3.4,1.4,5.4],cut:false,fov:64},
+ office:{p:[X(600),9.0,Z(562)],t:[X(830),1.0,Z(380)],cut:false,fov:72},
+ baths:{p:[9.5,17,33],t:[9.5,0,24.2],cut:true},
+ balcony:{p:[X(1120),6.6,Z(440)],t:[X(965),1.3,Z(180)],cut:false,fov:58}};
+let current='overview';
+function fitDist(w,h){const v=2*Math.tan(camera.fov*Math.PI/360);return Math.max(h/v,w/(v*camera.aspect));}
+function camFor(id){if(id==='overview'){const d=fitDist(44,36)*1.05;const dir=new THREE.Vector3(-.28,1.05,.9).normalize();
+    return{p:new THREE.Vector3(21,0,12).addScaledVector(dir,d),t:new THREE.Vector3(21,0,12),cut:true};}
+  if(id==='plan'){const d=fitDist(44,36)*1.02;return{p:new THREE.Vector3(20.5,d,11.4),t:new THREE.Vector3(20.5,0,11.35),cut:true};}
+  const c=CAM[id];return{p:new THREE.Vector3(...c.p),t:new THREE.Vector3(...c.t),cut:c.cut,fov:c.fov||45};}
+function setFov(f){camera.fov=f;camera.updateProjectionMatrix();}
+let tw=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(id,instant){if(!NOTE[id])id='overview';current=id;const f1=(CAM[id]&&CAM[id].fov)||45;const f0=camera.fov;setFov(f1);const c=camFor(id);setFov(f0);
+  setCut(c.cut);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id?'true':'false'));
+  $('#notes').innerHTML=NOTE[id];
+  if(instant||reduce){camera.position.copy(c.p);controls.target.copy(c.t);setFov(f1);tw=null;}
+  else tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:c.p,t1:c.t,f0,f1,s:performance.now(),d:1100};
+  if(location.hash.slice(1)!==id){try{history.replaceState(null,'','#'+id);}catch(e){}}
+}
+const tabs=$('#tabs');VIEWS.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.dataset.v=id;b.textContent=name;b.addEventListener('click',()=>go(id));tabs.appendChild(b);});
+function setCut(v){if(cut!==v){cut=v;buildWalls();}$('#tWalls').setAttribute('aria-pressed',cut?'true':'false');}
+$('#tWalls').addEventListener('click',()=>setCut(!cut));
+let evening=false;function setEve(v){evening=v;$('#tEve').setAttribute('aria-pressed',v?'true':'false');
+  sun.intensity=v?.18:1.55;hemi.intensity=v?.16:.72;amb.intensity=v?.06:.12;renderer.toneMappingExposure=v?1.25:1.0;
+  sun.color.set(v?0x9fb3d9:0xfff1df);lamps.forEach(l=>l.intensity=l.userData.base*(v?3.2:1));}
+$('#tEve').addEventListener('click',()=>setEve(!evening));
+$('#tLab').addEventListener('click',()=>{showLabels=!showLabels;$('#tLab').setAttribute('aria-pressed',showLabels?'true':'false');});
+$('#tPlan').addEventListener('click',()=>{$('#sheet').hidden=false;});
+$('#closePlan').addEventListener('click',()=>{$('#sheet').hidden=true;});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true;});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==current&&NOTE[id])go(id);});
+
+/* ---------- color schemes ---------- */
+const BASEMAP={'#86977A':'a','#B0623C':'b','#F3EEE6':'c','#EFE9DD':'curtain','#DCD0BC':'chair'};
+function applyScheme(i){P=SCHEMES[i];texs.forEach(t=>t._redraw());
+  Object.values(mats).forEach(m=>{const k=BASEMAP[m.userData.hex];if(k)m.color.set(P[k]).convertSRGBToLinear();});
+  document.querySelectorAll('.sch').forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+  $('#schemeNote').textContent=P.note+' The big furniture stays neutral, so only pillows, throws, curtains, bedding, rugs, art and the accent chair change. That costs little to switch later.';
+  try{localStorage.setItem('b218-scheme',P.id);}catch(e){}}
+SCHEMES.forEach((sc,i)=>{const b=document.createElement('button');b.type='button';b.className='sch';
+  b.innerHTML=`<span class="dots"><i style="background:${sc.a}"></i><i style="background:${sc.b}"></i><i style="background:${sc.c}"></i></span>${sc.name}`;
+  b.addEventListener('click',()=>applyScheme(i));$('#schemes').appendChild(b);});
+let saved=0;try{const id=localStorage.getItem('b218-scheme');const j=SCHEMES.findIndex(x=>x.id===id);if(j>0)saved=j;}catch(e){}
+applyScheme(saved);
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let down=null;
+function pickAt(e){const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+  const hit=ray.intersectObjects(pick,true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.label)o=o.parent;return o?{label:o.userData.label,x:e.clientX-r.left,y:e.clientY-r.top}:null;}
+function showTip(h){if(!h){tip.hidden=true;return;}tip.textContent=h.label;tip.hidden=false;const sw=stage.clientWidth;
+  tip.style.left=Math.min(h.x+14,sw-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,h.y-36)+'px';}
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6)showTip(pickAt(e));down=null;});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons){const h=pickAt(e);canvas.style.cursor=h?'pointer':'grab';if(h)showTip(h);else tip.hidden=true;}});
+canvas.addEventListener('pointerleave',()=>{tip.hidden=true;});
+
+/* ---------- theme + sizing ---------- */
+function applyBg(){const v=getComputedStyle(document.documentElement).getPropertyValue('--stage').trim()||'#E7E3DB';scene.background=new THREE.Color(v).convertSRGBToLinear();}
+applyBg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyBg);
+new MutationObserver(applyBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+
+/* ---------- loop ---------- */
+const v3=new THREE.Vector3();
+function frame(now){requestAnimationFrame(frame);
+  if(tw){let k=Math.min(1,(now-tw.s)/tw.d);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);setFov(tw.f0+(tw.f1-tw.f0)*e);if(k===1)tw=null;}
+  controls.update();
+  lamps.forEach(l=>{if(l.userData.fire)l.intensity=l.userData.base*(evening?3.2:1)*(.85+.15*Math.sin(now/90)+.08*Math.sin(now/37));});
+  renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  allLabels.forEach(l=>{const on=showLabels&&l.views.includes(current);if(!on){l.el.style.display='none';return;}
+    v3.copy(l.v).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){l.el.style.display='none';return;}
+    l.el.style.display='block';l.el.style.left=((v3.x+1)/2*w)+'px';l.el.style.top=((1-v3.y)/2*h)+'px';});
+}
+const start=location.hash.slice(1);go(NOTE[start]?start:'overview',true);
+$('#loading').remove();requestAnimationFrame(frame);
+window.__shop&&window.__shop();
+})();
+</script>
+<script type="application/json" id="optdata">[{"item": "L-shaped sectional", "room": "Living room", "pick": 2, "options": [{"name": "MANNARP Sofa with chaise", "retailer": "IKEA", "price": 649, "approx": false, "rating": 3.2, "reviews": 10, "ratingSource": "ikea.com product page", "color": "Gunnared beige", "hex": "#CFC3AE", "size": "90 1/8\" W x 37 3/8\" D; chaise side 63\"; seat height 17 3/4\"", "url": "https://www.ikea.com/us/en/p/mannarp-sofa-with-chaise-gunnared-beige-s69604069/", "why": "Cheapest fit for every limit. The chaise can go on either side and the cover is machine washable, but it has only 10 reviews, averaging 3.2."}, {"retailer": "Wayfair", "name": "Ebern Designs Rafael L-Shaped Sectional with Storage Chaise", "price": 910, "approx": false, "rating": 4.6, "reviews": 795, "color": "Beige chenille", "hex": "#D8CBB5", "size": "84.6 × 54.3 × 36 in, seats 3, also opens to a bed", "why": "On sale (was $1,848). Well rated, fits the wall, and the chaise has storage.", "url": "https://www.wayfair.com/furniture/pdp/ebern-designs-rafael-l-shaped-modular-sleeper-sectional-with-storage-bfff1376.html?piid=113420996"}, {"retailer": "IKEA", "name": "FRIHETEN Sleeper Sectional with Storage", "price": 999, "approx": false, "rating": 3.8, "reviews": 2817, "color": "Skiftebo dark gray", "hex": "#55524E", "size": "90.5 × 59.5 × 33.9 in, opens to a 55 × 80 in bed", "why": "Dark cover hides stains, and it opens to a bed for guests, so the separate sofa bed can wait. Some reviews say the pull-out wears over time. $899 with the free IKEA Family card through Nov 24.", "url": "https://www.ikea.com/us/en/p/friheten-sleeper-sectional-3-seat-w-storage-skiftebo-dark-gray-s69216757/"}, {"retailer": "IKEA", "name": "FRIHETEN Sleeper Sectional with Storage", "price": 1099, "approx": false, "rating": 4.4, "reviews": 303, "color": "Faringe light gray", "hex": "#C4C2BD", "size": "90.5 × 59.5 × 33.9 in, opens to a 55 × 80 in bed", "why": "Same sofa in a light gray cover. Better rated, but light fabric shows dirt. $999 for IKEA Family members through Nov 24.", "url": "https://www.ikea.com/us/en/p/friheten-klagshamn-sleeper-sectional-3-seat-w-storage-faringe-light-gray-s49520240/"}, {"name": "Isaac Reversible Sectional Couch", "retailer": "Castlery", "price": 1799, "approx": false, "rating": 4.8, "reviews": 426, "ratingSource": "castlery.com product page (reviews counted across all regions)", "color": "Ivory Beige", "hex": "#DCD5C6", "size": "85.8\" W x 35.5\" D; chaise side 65\"; seat height 18.9\"", "url": "https://www.castlery.com/us/products/isaac-reversible-sectional-sofa", "why": "Highly rated and fits well inside the limits. The chaise can switch sides, and the mid-century wood legs suit the warm-wood palette. The fabric is not a performance fabric."}, {"name": "Sanford Square Arm Reversible Chaise Sectional (87\")", "retailer": "Pottery Barn", "price": 2099, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Oatmeal, Performance Heathered Basketweave", "hex": "#D6CBB6", "size": "87\" W x 37\" D; chaise side 60\"; seat height 19\"", "url": "https://www.potterybarn.com/products/sanford-square-arm-upholstered-sofa-rev-storage-chaise-sectional/", "why": "The exact oatmeal performance fabric you asked for, with a reversible storage chaise. It costs about $300 more than the Isaac and has no ratings."}], "g": "home", "later": false}, {"item": "Coffee table", "room": "Living room", "pick": 0, "options": [{"name": "TRANERED Coffee table", "retailer": "IKEA", "price": 199.99, "approx": false, "rating": 3.7, "reviews": 39, "ratingSource": "ikea.com product page", "color": "Dark-brown ash veneer", "hex": "#5A4030", "size": "35 3/8\" x 35 3/8\" square, 16 1/8\" H; top holds up to 44 lb", "url": "https://www.ikea.com/us/en/p/tranered-coffee-table-dark-brown-10608998/", "why": "Dark wood, simple and sturdy, at a low price."}, {"name": "Mid-Century Round Coffee Table (36\")", "retailer": "West Elm", "price": 599, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on westelm.com", "color": "Acorn", "hex": "#A87A4F", "size": "36\" diam x 17\" H; open shelf", "url": "https://www.westelm.com/products/mid-century-round-coffee-table-h11978/", "why": "Warm acorn wood with a soft round top that suits the palette."}, {"name": "Benchwright Square Coffee Table (36\")", "retailer": "Pottery Barn", "price": 1169, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Seadrift", "hex": "#B9AA95", "size": "36\" sq x 18\" H; 1.5\" top holds up to 200 lb; drawer and shelf", "url": "https://www.potterybarn.com/products/benchwright-square-coffee-table/", "why": "A heavy square top with storage. Seadrift is a lighter, grayer wood."}], "g": "home", "later": false}, {"item": "Area rug 8x10", "room": "Living room", "pick": 0, "options": [{"name": "STOENSE rug, low pile", "retailer": "IKEA", "price": 199.99, "approx": false, "rating": null, "reviews": null, "ratingSource": "", "color": "Off-white", "hex": "#ECE6DA", "size": "7' 10\" x 10'", "url": "https://www.ikea.com/us/en/p/-20635449/", "why": "Cheapest 8x10 that looks clean; plain, so pillows carry the color."}, {"name": "Safavieh Abstract Delia Distressed Wool Area Rug", "retailer": "Walmart", "price": 376.45, "approx": false, "rating": 4.6, "reviews": 92, "ratingSource": "walmart.com search listing", "color": "Beige/Rust", "hex": "#D8C7AE", "size": "8' x 10', wool", "url": "https://www.walmart.com/ip/SAFAVIEH-Abstract-Delia-Geometric-Wool-Area-Rug-Beige-Rust-8-x-10/55445560", "why": "Beige wool with a subtle rust pattern, an exact palette match. Well rated for the price."}, {"name": "Karima Reversible Persian Rug", "retailer": "West Elm", "price": 699, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on westelm.com", "color": "Copper", "hex": "#C08A5E", "size": "8' x 10', low pile, recycled polyester and cotton, reversible", "url": "https://www.westelm.com/products/karima-reversible-persian-rug-t7305/", "why": "A faded vintage look in copper tones that warms up the greige carpet, and it is reversible."}, {"name": "Reeva Handwoven Rug", "retailer": "Pottery Barn", "price": 1169, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Dark Flax", "hex": "#B8A383", "size": "8' x 10', 52% wool / 48% viscose, 0.25\" pile", "url": "https://www.potterybarn.com/products/reeva-printed-rug-neutral-multi/", "why": "Handwoven, flax-toned and very neutral. Costs three times the value pick."}], "g": "home", "later": true}, {"item": "TV console", "room": "Living room", "pick": 0, "options": [{"name": "Walker Edison Mid-Century Modern 2-Door Reeded TV Stand", "retailer": "Walmart", "price": 159.99, "approx": false, "rating": 4.6, "reviews": 933, "ratingSource": "walmart.com product page", "color": "Coastal Oak", "hex": "#C9A77C", "size": "58\" W; rated for TVs up to 65\"", "url": "https://www.walmart.com/ip/Walker-Edison-Mid-Century-Modern-2-Door-Reeded-TV-Stand-for-TVs-up-to-65-Coastal-Oak/5244900790", "why": "Warm oak with a reeded front, in the width range, with many reviews. With a 75\" TV, wall-mount it or check the TV's foot spacing first."}, {"name": "Mid-Century Media Console (58\")", "retailer": "West Elm", "price": 999, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on westelm.com", "color": "Acorn", "hex": "#A87A4F", "size": "58\" W x 19\" D x 30\" H; 3 drawers, 2 cabinets", "url": "https://www.westelm.com/products/mid-century-media-console-large-h418/", "why": "Solid build with lots of storage, in acorn wood. At 30\" it is a little tall for a TV."}, {"name": "Townes Media Console (60\")", "retailer": "Pottery Barn", "price": 1299, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Seadrift", "hex": "#B9AA95", "size": "60\" W x 18\" D x 27\" H; top holds up to 216 lb", "url": "https://www.potterybarn.com/products/townes-media-console/", "why": "Exactly 60\" wide with a high weight rating, and it matches the Benchwright table."}], "g": "home", "later": false}, {"item": "TV", "room": "Living room", "pick": 0, "options": [{"name": "TCL QM51L Series QD-Mini LED 4K Google TV (2026)", "retailer": "Walmart", "price": 698, "approx": false, "rating": 4.1, "reviews": 195, "ratingSource": "walmart.com search listing", "color": "Black", "hex": "#1C1C1C", "size": "75\" $698; 65\" $498", "url": "https://www.walmart.com/ip/TCL-75-QM51L-Series-QD-Mini-LED-QLED-4K-UHD-HDR-Smart-Google-TV-New-2026-Local-Dimming-Pro-Halo-Control-System-High-Brightness-Pro-TCL-AIPQ-Processor/18126006221", "why": "The cheapest 75\" with mini-LED local dimming. The 75\" is the right size for 14 ft."}, {"name": "TCL QM7L Series SQD-Mini LED 4K Google TV (2026)", "retailer": "Walmart", "price": 1198, "approx": false, "rating": 4.4, "reviews": 101, "ratingSource": "walmart.com search listing", "color": "Black", "hex": "#1C1C1C", "size": "75\" $1,198; 65\" $848", "url": "https://www.walmart.com/ip/TCL-75-QM7L-Series-SQD-Mini-LED-QLED-Smart-Google-TV-NEW-2026-TCL-Deep-Color-System-Super-QLED-LD2100-Precise-Dimming-Series-HDR3000-Peak-Nits-Bang-O/19679757762", "why": "Much brighter, with up to 2,100 dimming zones, a big step up in picture. The 75\" suits a 14 ft viewing distance."}, {"name": "LG C6 Series 4K OLED evo AI webOS TV (2026)", "retailer": "Walmart", "price": 1999.99, "approx": false, "rating": 4.7, "reviews": 417, "ratingSource": "walmart.com search listing (77\" listing)", "color": "Black", "hex": "#1C1C1C", "size": "77\" $1,999.99 (no 75\" OLED); 65\" $1,399.99", "url": "https://www.walmart.com/ip/LG-77-C6-Series-4K-UHD-OLED-AI-Smart-webOS-26-TV-OLED77C6HUP/18180811126", "why": "OLED contrast is the best here, but the 77\" alone is a third of the budget."}], "g": "home", "later": false}, {"item": "Accent chair", "room": "Living room", "pick": 0, "options": [{"name": "POÄNG Armchair", "retailer": "IKEA", "price": 149, "approx": false, "rating": 4.5, "reviews": 1370, "ratingSource": "ikea.com product page", "color": "Birch veneer / Knisa light beige", "hex": "#D9CDB5", "size": "26 3/4\" W x 32 1/4\" D x 39 3/8\" H", "url": "https://www.ikea.com/us/en/p/poaeng-armchair-birch-veneer-knisa-light-beige-s59305928/", "why": "A warm bentwood frame with an oatmeal cushion. Narrow, comfortable and well proven."}, {"name": "Viv Swivel Chair", "retailer": "West Elm", "price": 749, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on westelm.com", "color": "Cinnamon, Deluxe Velvet", "hex": "#A0522D", "size": "29.5\" W x 31\" D x 29.5\" H", "url": "https://www.westelm.com/products/viv-swivel-chair-h4573/", "why": "A rust-velvet swivel chair that brings the accent color. It is a best seller and fits under the 32\" limit."}, {"name": "Remmy Petite Chair (32\")", "retailer": "Pottery Barn", "price": 799, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Moss, Performance Slub Weave", "hex": "#8A8F6A", "size": "32\" W x 33\" D x 33\" H", "url": "https://www.potterybarn.com/products/remmy-upholstered-armchair/", "why": "Sage-moss performance fabric that is easy to clean. At 32\" it is right at the width limit."}], "g": "home", "later": false}, {"item": "Floor lamp", "room": "Living room", "pick": 0, "options": [{"name": "ÅRSTID Floor lamp", "retailer": "IKEA", "price": 89.99, "approx": false, "rating": 4.7, "reviews": 1532, "ratingSource": "ikea.com search listing", "color": "Brass / white shade", "hex": "#B5935B", "size": "Brass stem with drum shade; exact height not verified", "url": "https://www.ikea.com/us/en/p/arstid-floor-lamp-brass-white-60321324/", "why": "A classic brass stem with a soft fabric shade. Highly rated and inexpensive."}, {"name": "Mid-Century Tripod Floor Lamp (66\")", "retailer": "West Elm", "price": 299, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on westelm.com", "color": "Antique Brass, cotton-linen shade", "hex": "#9C7A44", "size": "22\" diam x 66\" H; 21\" diam base", "url": "https://www.westelm.com/products/mid-century-tripod-floor-lamp-w3395/", "why": "A sculptural antique-brass tripod with a warm, diffused glow."}, {"name": "Oxford Metal Task Floor Lamp (59\")", "retailer": "Pottery Barn", "price": 399, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Vintage Brass", "hex": "#A68A52", "size": "20\" W x 10.5\" D x 58.5\" H", "url": "https://www.potterybarn.com/products/oxford-metal-task-floor-lamp/", "why": "A solid vintage-brass reading lamp for beside the accent chair. It is a task light, not a room light."}], "g": "home", "later": false}, {"item": "Curtains (3 pairs)", "room": "Living room", "pick": 0, "options": [{"name": "NICETOWN Oatmeal Linen Full Blackout Grommet Curtains (2 panels)", "retailer": "Walmart", "price": 116.22, "approx": false, "rating": 4.6, "reviews": 606, "ratingSource": "walmart.com search listing", "color": "Oatmeal", "hex": "#D3C6AE", "size": "52\" W x 95\" L per panel; $38.74 per pair x 3 pairs", "url": "https://www.walmart.com/ip/NICETOWN-Oatmeal-Linen-Full-Blackout-Curtains-Dining-Room-100-Blackout-Thermal-Insulated-Noise-Reducing-Grommet-Window-Treatment-52-x-95-2-Panels/5380966202", "why": "True oatmeal at 95\" long. Blackout cuts glare on the TV, and all 3 pairs cost about $116."}, {"name": "Threshold Light Filtering Linen Window Curtain Panel", "retailer": "Target", "price": 270, "approx": false, "rating": 3.7, "reviews": 745, "ratingSource": "target.com product page", "color": "Natural", "hex": "#CDBFA6", "size": "54\" W x 95\" L; $45 per panel x 6 panels", "url": "https://www.target.com/p/95-34-x54-34-light-filtering-linen-curtain-panel-natural-threshold-8482/-/A-54084861", "why": "Linen at a modest price that filters light softly. Reviewers say panel lengths vary."}, {"name": "Emery Linen Curtain", "retailer": "Pottery Barn", "price": 954, "approx": false, "rating": null, "reviews": null, "ratingSource": "No rating shown on potterybarn.com", "color": "Oatmeal", "hex": "#D6CAB3", "size": "50\" W x 96\" L, light-filtering lining; $159 per panel x 6 panels", "url": "https://www.potterybarn.com/products/emery-linen-pole-pocket-drape-white/", "why": "Heavy lined linen with a polished drape. West Elm's European Flax Linen costs the same, $159 per panel."}], "g": "home", "later": false}, {"item": "Round dining table", "room": "Dining", "pick": 0, "options": [{"name": "ROSENTORP Extendable Table, ash veneer/white", "retailer": "IKEA", "price": 399.99, "approx": false, "rating": 4.4, "reviews": 144, "ratingSource": "IKEA product page", "color": "Ash veneer top, white pedestal", "hex": "#CDB08A", "size": "43 1/4\" dia round, extends to 61\"; seats 4-6", "url": "https://www.ikea.com/us/en/p/rosentorp-extendable-table-ash-veneer-white-60652842/", "why": "Real wood-veneer top at a budget price; the pedestal base leaves room for knees and extends when guests come."}, {"name": "Mid-Century Rounded Extendable Dining Table (42\"-60\")", "retailer": "West Elm", "price": 799, "approx": false, "rating": 4.0, "reviews": 474, "ratingSource": "Spacejoy listing (mirrors West Elm reviews; not shown on westelm.com)", "color": "Acorn (walnut veneer)", "hex": "#8B5A3C", "size": "42\" round, extends to 60\" with included drop-in leaf; seats 4-6", "url": "https://www.westelm.com/products/mid-century-extendable-dining-table-round-h4230/", "why": "Warm walnut anchors the oatmeal/rust palette, and the leaf takes it from 4 to 6 seats."}, {"name": "Vintners Round Dining Table (42\")", "retailer": "Pottery Barn", "price": 1299, "approx": false, "rating": null, "reviews": null, "ratingSource": "Pottery Barn product page (new item, no reviews shown)", "color": "Savanna (light warm oak)", "hex": "#A67B5B", "size": "42\" dia x 30\" H; rubberwood with oak veneers", "url": "https://www.potterybarn.com/products/vintners-round-dining-table/", "why": "Contract-grade build in a soft oak finish; the most heirloom-quality option."}], "g": "home", "later": false}, {"item": "Dining chairs (set of 4)", "room": "Dining", "pick": 0, "options": [{"name": "TONSTAD Chair, oak effect/Fridtuna light beige (x4)", "retailer": "IKEA", "price": 300, "approx": false, "rating": 4.5, "reviews": 216, "ratingSource": "IKEA product page", "color": "Light beige upholstery, oak-effect frame", "hex": "#D8CBB4", "size": "16 1/2\" W x 18 7/8\" D x 34 5/8\" H; seat height 18 1/2\" (each)", "url": "https://www.ikea.com/us/en/p/tonstad-chair-oak-effect-fridtuna-light-beige-10594034/", "why": "$75 each, upholstered in a beige close to oatmeal, and well reviewed."}, {"name": "Lowe Ivory Upholstered Dining Chair with Natural Wood Legs (x4)", "retailer": "Crate & Barrel", "price": 956, "approx": false, "rating": 4.5, "reviews": 1004, "ratingSource": "Crate & Barrel product page", "color": "Ivory linen-blend, natural hardwood legs", "hex": "#E8E0D0", "size": "18\" W x 23\" D x 34.5\" H (each)", "url": "https://www.crateandbarrel.com/lowe-ivory-upholstered-dining-chair-with-natural-wood-legs/s442783", "why": "Over 1,000 reviews and a roomy cushioned seat for lingering; also sold in taupe."}, {"name": "Layton Upholstered Dining Chair, Basketweave Slub Oatmeal / Seadrift legs (x4)", "retailer": "Pottery Barn", "price": 1556, "approx": false, "rating": 3.9, "reviews": 163, "ratingSource": "Spacejoy listing (mirrors Pottery Barn reviews; not shown on potterybarn.com)", "color": "Oatmeal basketweave slub, Seadrift oak legs", "hex": "#D6C8B2", "size": "18.5\" W x 22\" D x 32.5\" H; seat 18\" W x 17\" D (each)", "url": "https://www.potterybarn.com/products/layton-upholstered-dining-chair/", "why": "Exact oatmeal colorway on a solid-oak frame; $389 each for the in-stock configuration."}], "g": "home", "later": false}, {"item": "Plug-in pendant light", "room": "Dining", "pick": 0, "options": [{"name": "KAPPELAND 18\" rattan pendant shade + HAVSRIS plug-in cord set with switch", "retailer": "IKEA", "price": 79.99, "approx": false, "rating": 4.8, "reviews": 112, "ratingSource": "IKEA product page (KAPPELAND shade; HAVSRIS cord set is 4.8 from 100 reviews)", "color": "Natural rattan", "hex": "#C49A6C", "size": "Shade 18\" dia x 12\" H; 15'5\" cord with plug and inline switch; hangs from a ceiling hook", "url": "https://www.ikea.com/us/en/p/kappeland-pendant-lamp-shade-rattan-90514514/", "why": "Truly plug-in, so no electrician is needed. The handwoven rattan fits the palette, and an 18\" shade suits a 42-45\" table. Cord set: https://www.ikea.com/us/en/p/havsris-cord-set-with-switch-white-80490052/"}, {"name": "Nossa Medium Natural Woven Pendant Light 20\" (+ plug-in swag conversion kit)", "retailer": "Crate & Barrel", "price": 379, "approx": false, "rating": 4.8, "reviews": 92, "ratingSource": "Crate & Barrel product page", "color": "Natural woven seagrass, brass canopy", "hex": "#B89B6E", "size": "20\" shade; 72\" adjustable black cloth cord; 5\" dia canopy", "url": "https://www.crateandbarrel.com/nossa-medium-natural-woven-pendant-light-20/s430680", "why": "Highly rated woven shade with a warm, dappled glow. It is sold hardwired, so add a plug-in swag kit (about $20-40, not included in price)."}, {"name": "Augustus Round Rattan Pendant (23\") (+ plug-in swag conversion kit)", "retailer": "Pottery Barn", "price": 699, "approx": false, "rating": null, "reviews": null, "ratingSource": "Pottery Barn product page (no reviews shown)", "color": "Natural rattan with antique brass", "hex": "#C19A6B", "size": "22.5\" dia; one E26 bulb, dimmable", "url": "https://www.potterybarn.com/products/augustus-pendant-mp/", "why": "Statement-scale handwoven rattan. Pottery Barn sells no plug-in pendants, so this hardwired one needs a swag kit. Stock is limited."}], "g": "home", "later": false}, {"item": "King bed frame", "room": "Main bedroom", "pick": 0, "options": [{"name": "RAMNEFJÄLL Upholstered Bed Frame, Idekulla beige / Luröy, King", "retailer": "IKEA", "price": 399, "approx": false, "rating": 4.2, "reviews": 172, "ratingSource": "IKEA product page", "color": "Idekulla beige", "hex": "#CDBFA8", "size": "79 7/8\" W x 83 1/2\" L; headboard 39 3/8\" H; slats included", "url": "https://www.ikea.com/us/en/p/ramnefjaell-upholstered-bed-frame-idekulla-beige-luroey-s89627258/", "why": "Beige upholstered headboard with slats included, so no box spring is needed. Under $400 for a king."}, {"name": "Dawson Bed, King, Beach Linen", "retailer": "Castlery", "price": 1599, "approx": false, "rating": 4.8, "reviews": 470, "ratingSource": "Castlery product page", "color": "Beach Linen (textured linen weave, cream)", "hex": "#E4DCCB", "size": "92.9\" W x 98.4\" D x 35\" H; low platform", "url": "https://www.castlery.com/us/products/dawson-bed", "why": "Very well reviewed, with washable removable covers. The footprint is large (98\" deep), so measure first."}, {"name": "Raleigh Square Upholstered Bed, King, Low, Oatmeal Performance Heathered Basketweave", "retailer": "Pottery Barn", "price": 1699, "approx": false, "rating": 4.3, "reviews": 841, "ratingSource": "Spacejoy listing (mirrors Pottery Barn reviews; not shown on potterybarn.com)", "color": "Oatmeal, no nailheads, Espresso legs", "hex": "#D3C6B1", "size": "82\" W x 88.5\" D x 43\" H (King Low)", "url": "https://www.potterybarn.com/products/raleigh-nailhead-square-bed-headboard/", "why": "Classic tailored headboard in a true oatmeal performance fabric. It requires a 9\" box spring or foundation, sold separately."}], "g": "home", "later": false}, {"item": "King mattress", "room": "Main bedroom", "pick": 1, "options": [{"name": "VALEVÅG Pocket Spring Mattress, medium firm, King", "retailer": "IKEA", "price": 499, "approx": false, "rating": 3.9, "reviews": 3936, "ratingSource": "IKEA product page", "color": "White", "hex": "#F4F2EE", "size": "76\" x 79 1/2\" x 9 1/2\" thick", "url": "https://www.ikea.com/us/en/p/valevag-pocket-spring-mattress-medium-firm-white-40511853/", "why": "Cheapest proven pocket-spring king, but the rating is middling; fine as a stopgap."}, {"name": "Nectar Classic Memory Foam Mattress, King", "retailer": "Nectar", "price": 899, "approx": false, "rating": 4.7, "reviews": 55425, "ratingSource": "Nectar product page (first-party reviews)", "color": "White/gray knit cover", "hex": "#EDEDEA", "size": "76\" x 80\" King; bed-in-a-box", "url": "https://www.nectarsleep.com/mattress", "why": "Huge review base, a 365-night trial and a forever warranty, at a mid-range price."}, {"name": "Saatva Classic Mattress, King", "retailer": "Saatva", "price": 2404, "approx": false, "rating": 4.8, "reviews": 6764, "ratingSource": "Saatva product page (first-party reviews)", "color": "Ivory organic-cotton cover", "hex": "#F3EFE6", "size": "76\" x 80\" King; 11.5\" or 14.5\" height; 3 firmness levels", "url": "https://www.saatva.com/mattresses/saatva-classic", "why": "Coil-on-coil innerspring with white-glove delivery and old-mattress removal. Price is the current sale (regular $2,729)."}], "g": "home", "later": false}, {"item": "Nightstands (pair)", "room": "Main bedroom", "pick": 0, "options": [{"name": "TONSTAD Nightstand, oak veneer (x2)", "retailer": "IKEA", "price": 299.98, "approx": false, "rating": 4.4, "reviews": 260, "ratingSource": "IKEA product page", "color": "Natural oak veneer", "hex": "#C8A27A", "size": "15 3/4\" W x 15 3/4\" D x 23 1/4\" H (each)", "url": "https://www.ikea.com/us/en/p/tonstad-nightstand-oak-veneer-80489322/", "why": "Real oak veneer with a soft-close drawer, matching the warm-wood brief for $150 each."}, {"name": "Seb Nightstand, 2-drawer (x2)", "retailer": "Castlery", "price": 758, "approx": false, "rating": 4.9, "reviews": 2018, "ratingSource": "Castlery product page", "color": "Muted honey acacia, black handles", "hex": "#B07A4A", "size": "22\" W x 17.7\" D x 21.6\" H (each)", "url": "https://www.castlery.com/us/products/seb-nightstand", "why": "Solid acacia with stellar reviews; it matches the Seb dresser. At 22\" wide it sits exactly at the limit."}, {"name": "Cayman Charging Nightstand (16\"), Biscotti, set of 2", "retailer": "Pottery Barn", "price": 898, "approx": false, "rating": 4.2, "reviews": 482, "ratingSource": "Spacejoy listing (mirrors Pottery Barn reviews; not shown on potterybarn.com)", "color": "Biscotti (light warm mango wood)", "hex": "#C4A27C", "size": "16\" W x 16\" D x 21\" H (each)", "url": "https://www.potterybarn.com/products/cayman-mini-nightstand/", "why": "Solid mango wood with built-in charging; it pairs with the Cayman dresser. The set-of-2 price is a limited-time offer (regular $998)."}], "g": "home", "later": false}, {"item": "6-drawer dresser", "room": "Main bedroom", "pick": 0, "options": [{"name": "STORKLINTA 6-Drawer Dresser, oak effect", "retailer": "IKEA", "price": 279.99, "approx": false, "rating": 3.9, "reviews": 360, "ratingSource": "IKEA product page", "color": "Oak effect", "hex": "#C9A578", "size": "55 1/8\" W x 18 7/8\" D x 29 1/2\" H", "url": "https://www.ikea.com/us/en/p/storklinta-6-drawer-dresser-oak-effect-anchor-unlock-function-00561246/", "why": "Fits the width and depth limits with an oak look for under $300. It is foil-over-board, not real wood."}, {"name": "Seb 6-Drawer Dresser", "retailer": "Castlery", "price": 1199, "approx": false, "rating": 4.9, "reviews": 1964, "ratingSource": "Castlery product page", "color": "Muted honey acacia, black handles", "hex": "#B07A4A", "size": "57.1\" W x 17.7\" D x 35.4\" H", "url": "https://www.castlery.com/us/products/seb-6-drawer-dresser", "why": "Solid acacia, nearly 2,000 reviews at 4.9, and comfortably under 60\" wide and 20\" deep."}, {"name": "Cayman 6-Drawer Dresser (52\"), Biscotti, no glass top", "retailer": "Pottery Barn", "price": 1499, "approx": false, "rating": 3.9, "reviews": 643, "ratingSource": "Spacejoy listing for Cayman 6-Drawer Wide Dresser (mirrors Pottery Barn reviews; not shown on potterybarn.com)", "color": "Biscotti (light warm mango wood)", "hex": "#C4A27C", "size": "52\" W x 18\" D x 32\" H", "url": "https://www.potterybarn.com/products/cayman-6-drawer-extra-wide-dresser/", "why": "Solid mango wood that matches the Cayman nightstands. Price is a limited-time offer (regular $1,599)."}], "g": "home", "later": true}, {"item": "Gaming chair", "room": "Office", "pick": 0, "options": [{"retailer": "Secretlab", "name": "TITAN Evo, SoftWeave Plus fabric, Cookies & Cream", "price": 549, "approx": false, "rating": 4.9, "reviews": 57332, "color": "Light gray and cream fabric", "hex": "#E3E0D8", "size": "Regular size: 5'7\"–6'2\", under 220 lb", "why": "Black Friday sale ($50 off). The best-known gaming chair, breathable fabric, built-in lumbar. Rating covers the TITAN Evo line.", "url": "https://secretlab.co/products/titan-evo-2022-series?sku=M07-E24SW-CREAM1R"}, {"retailer": "Razer", "name": "Iskur V2 NewGen", "price": 399.99, "approx": false, "rating": null, "reviews": null, "color": "Light gray (pre-order) or Quartz", "hex": "#C8C8C5", "size": "Adaptive lumbar support", "why": "Sale (38% off). Cheapest of the fancy ones.", "url": "https://www.razer.com/gaming-chairs/razer-iskur-v2-newgen/RZ38-04901000-R3US"}, {"retailer": "AndaSeat", "name": "Kaiser 4, linen fabric, size L", "price": 499, "approx": false, "rating": null, "reviews": null, "color": "Ash gray linen", "hex": "#9C9A95", "size": "L: 4'11\"–5'11\" (XL $529 for taller)", "why": "Sale ($50 off). Soft linen-look fabric that suits the room.", "url": "https://www.andaseat.com/products/andaseat-kaiser-4-6d-armrest-gaming-chair?variant=42223048425531"}, {"retailer": "Herman Miller", "name": "Logitech G Embody Gaming Chair", "price": 1796.25, "approx": false, "rating": 4.5, "reviews": 1863, "color": "Black, graphite frame", "hex": "#1E1E1E", "size": "One size, very adjustable", "why": "Sale (25% off). The best for all-day sitting, at a big price.", "url": "https://store.hermanmiller.com/gaming-chairs/embody-gaming-chair/100160889.html?lang=en_US"}], "g": "office", "later": false}, {"item": "Sit/stand desk", "room": "Office", "pick": 0, "options": [{"name": "FlexiSpot E7 Pro Standing Desk, Bamboo 55\" x 28\"", "retailer": "FlexiSpot", "price": 559.99, "approx": false, "rating": 4.9, "reviews": 845, "ratingSource": "FlexiSpot product page", "color": "Natural bamboo top (0.7\"), white or black frame", "hex": "#D8B47C", "size": "55\"W x 28\"D; dual motor; ~26-51.6\" with top; 573 lb load claim; 4 memory presets; semi-C legs", "url": "https://www.flexispot.com/flexispot-best-standing-desk-e7pro", "why": "Solid dual-motor frame with a bamboo top for under $600 (an extra 10% coupon applies on $200+), and it fits the depth limit."}, {"name": "UPLIFT V3 Bamboo Standing Desk, 60\" x 30\"", "retailer": "UPLIFT Desk", "price": 859, "approx": false, "rating": 4.9, "reviews": 25847, "ratingSource": "UPLIFT product page (aggregate UPLIFT rating shown on listing)", "color": "Natural bamboo 1\" top, black/white/gray frame", "hex": "#D3AF78", "size": "60\"W x 30\"D x 1\" bamboo; 22.6-48.7\" height range; C-frame with no crossbar; 15-yr desktop warranty", "url": "https://www.upliftdesk.com/bamboo-standing-desk/", "why": "Full 60x30 work surface in warm bamboo, and the low minimum height suits a seated coder. The V3 has replaced the V2 ($699 base + $160 for 60x30)."}, {"name": "Fully Jarvis Bamboo Standing Desk, Rectangle 60\" x 27\"", "retailer": "Herman Miller Store", "price": 1143.75, "approx": false, "rating": 4.8, "reviews": 1758, "ratingSource": "Herman Miller Store product page (PowerReviews)", "color": "Bamboo top, silver legs (other leg colors available)", "hex": "#D1AD73", "size": "60\"W x 27\"D; 2-stage frame; programmable handset; powered grommet; up to 7-yr warranty", "url": "https://store.hermanmiller.com/standing-desks/jarvis-bamboo-standing-desk-rectangle/100439173.html?lang=en_US", "why": "Premium bamboo desk from Herman Miller, now 25% off. Its 27\" depth is shallow and the 30x60 size showed unavailable in this configuration. IKEA MITTZON was skipped because its 31 1/2\" depth exceeds the limit."}], "g": "office", "later": false}, {"item": "4K OLED monitor", "room": "Office", "pick": 0, "options": [{"retailer": "Best Buy", "name": "Alienware AW3225QF 32\" curved 4K QD-OLED, 240 Hz", "price": 699.99, "approx": false, "rating": 4.7, "reviews": 1006, "color": "White back, black bezel", "hex": "#E6E6E3", "size": "32 in curved, 4K", "why": "Black Friday ($300 off). Most-reviewed 4K OLED, great for code and games.", "url": "https://www.bestbuy.com/product/alienware-aw3225qf-32-qd-oled-curved-4k-uhd-240hz-0-03-ms-g-sync-compatible-gaming-monitor-with-hdr-hdmi-displayport-usb-lunar-light/J3K4L62597"}, {"retailer": "Best Buy", "name": "ASUS ROG Strix 27\" 4K OLED, 240 Hz (XG27UQDMS)", "price": 649.99, "approx": false, "rating": 4.9, "reviews": 94, "color": "Black", "hex": "#1A1A1A", "size": "27 in flat, 4K", "why": "Black Friday ($150 off). Sharpest text; fits a smaller desk.", "url": "https://www.bestbuy.com/product/asus-rog-strix-27-4k-oled-240hz-0-03ms-gaming-monitor-with-freesync-premium-pro-and-hdr-displayport-hdmi-black/JJGHGPKCF9"}, {"retailer": "Best Buy", "name": "ASUS ROG Strix 32\" 4K OLED, 240 Hz (XG32UQDMS)", "price": 769.99, "approx": false, "rating": 4.8, "reviews": 116, "color": "Black", "hex": "#1A1A1A", "size": "32 in flat, 4K", "why": "Sale ($230 off). Flat 32-inch screen, nice for coding.", "url": "https://www.bestbuy.com/product/asus-rog-strix-32-4k-oled-240hz-0-03ms-gaming-monitor-with-freesync-premium-pro-and-hdr-displayport-hdmi-black/JJGHGPKC4L"}, {"retailer": "Best Buy", "name": "Samsung 32\" Odyssey OLED G8 (G80SH), glare-free", "price": 899.99, "approx": false, "rating": 4.4, "reviews": 10, "color": "Silver", "hex": "#C4C4C2", "size": "32 in flat, 4K, USB-C 98 W", "why": "Sale ($400 off). Glare-free screen and one-cable laptop charging; few reviews yet.", "url": "https://www.bestbuy.com/product/samsung-32-odyssey-oled-g8-g80sh-4k-uhd-240hz-0-03ms-glare-free-gaming-monitor-with-hdr-400-usb-c-98w-hdmi-displayport-silver/JJGRF3H78C"}], "g": "office", "later": false}, {"room": "Office", "item": "Guest sofa bed (small)", "g": "office", "pick": 0, "later": true, "options": [{"retailer": "IKEA", "name": "LYCKSELE LÖVÅS 2-seat sleeper sofa", "price": 499, "approx": false, "rating": 4.3, "reviews": 292, "color": "Ransta natural (oatmeal)", "hex": "#D6CBB6", "size": "56 × 39 × 34 in; opens to a 55 × 74 in bed, close to a full", "why": "Small enough for the office, oatmeal fabric, sleeps two.", "url": "https://www.ikea.com/us/en/p/lycksele-loevas-sleeper-sofa-ransta-natural-s79387027/"}, {"retailer": "Walmart", "name": "Mainstays Tatum Twin Sleeper Loveseat", "price": 298, "approx": false, "rating": 4.3, "reviews": 375, "color": "Beige", "hex": "#CDBB9F", "size": "56 × 29 × 35 in; opens to a twin", "why": "Cheapest and slim, but sleeps one.", "url": "https://www.walmart.com/ip/Mainstays-Tatum-Twin-Sleeper-Loveseat-Beige/9315169932"}, {"retailer": "West Elm", "name": "Haven Twin Sleeper Loveseat (55\")", "price": 1599.2, "approx": false, "rating": null, "reviews": null, "color": "Sandalwood linen weave", "hex": "#C4AF93", "size": "54.5 × 40 × 31.5 in; opens to a twin (36 × 72 in mattress)", "why": "Sale (20% off). Premium linen look; sleeps one.", "url": "https://www.westelm.com/products/haven-chair-and-a-half-twin-sleeper-h6750/"}, {"retailer": "Pottery Barn", "name": "Pacifica Slim Arm Twin Sleeper (53\")", "price": 2199, "approx": false, "rating": null, "reviews": null, "color": "Fawn chenille", "hex": "#C6B299", "size": "53 × 39 × 33 in; opens to a twin (6 in mattress)", "why": "Narrowest, thickest mattress; delivery Mar 27 to Apr 10.", "url": "https://www.potterybarn.com/products/pacifica-square-arm-upholstered-sleeper-sofa/"}]}]</script>
+<script>
+(function(){
+const el=document.getElementById('shop');
+let OPT=[];try{OPT=JSON.parse(document.getElementById('optdata').textContent);}catch(e){}
+const I=id=>'https://www.ikea.com/us/en/p/-'+id+'/';
+/* [group, title, pick, price, approx, url, later] */
+const BASICS=[
+ ['home','Pillow covers, inserts and a throw','IKEA DYTÅG (rust) + VALLKRASSING (sage)',115.95,0,I('10517682'),0],
+ ['home','Curtain rods','IKEA RÄCKA ×2 + HUGAD, black',55,0,I('s99929241'),0],
+ ['home','Bedroom floor lamp (the room has no ceiling light)','Brightech Sky Flux LED torchiere, bronze, 2,700 lumens, 4.8★ (420)',79.99,0,'https://www.target.com/p/brightech-sky-flux-energy-saving-led-touch-sensor-67-34-tall-adjustable-angle-floor-lamp/-/A-92357090',0],
+ ['office','Office floor lamp (the room has no ceiling light)','Brightech Sky Flux LED torchiere, bronze, 2,700 lumens, 4.8★ (420)',79.99,0,'https://www.target.com/p/brightech-sky-flux-energy-saving-led-touch-sensor-67-34-tall-adjustable-angle-floor-lamp/-/A-92357090',0],
+ ['home','Bedside lamps ×2','IKEA ÅRSTID, brass',79.98,0,I('80321380'),0],
+ ['home','King bedding','IKEA HEDFRYLE comforter + DVALA sheets',89.98,0,I('10577826'),0],
+ ['home','Bedroom rug','IKEA TIPHEDE, 7 ft 3 in × 9 ft 2 in',39.99,0,I('40559166'),1],
+ ['home','Pressure cooker, kadai, tawa','Hawkins Classic 5 L + Futura kadai + 10 in tawa',151,1,'https://www.walmart.com/ip/30878315',0],
+ ['home','Mixer grinder, rice cooker, kettle','Preethi Eco Plus 110 V + Aroma 8-cup + 1.7 L kettle',212,1,'https://www.walmart.com/ip/139613950',0],
+ ['home','Pots, utensils, knives, dinnerware, dish rack, jars','IKEA 365+, GRUNKA, ÄNDLIG, KVOT, KORKEN',186.89,0,I('70577908'),0],
+ ['home','Masala dabba','7-bowl stainless',22,1,'https://www.amazon.com/s?k=masala+dabba',0],
+ ['home','Countertop microwave','The kitchen has a range hood, not a built-in microwave',90,1,'https://www.target.com/s?searchTerm=countertop+microwave',0],
+ ['home','Shoe bench and round gold mirror','IKEA NIPÅSEN + LINDBYN 31½ in',129.98,0,I('20586142'),0],
+ ['home','Towels, bath mats, shower curtains for 2 baths','IKEA KLASESPIREA, TOFTBO, STAVBJÖRNBÄR',99.92,0,I('70640523'),0],
+ ['home','Tall faux plant','IKEA FEJKA bird of paradise, 70¾ in',89.99,0,I('70610601'),1]];
+const TAX=.104,CAP=6000,KEY='b218-picks-v5';
+let sel={};try{sel=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){sel={};}
+OPT.forEach(it=>{const s=sel[it.item];if(!s||!(s.j>=0&&it.options[s.j]))sel[it.item]={j:it.pick||0,l:!!it.later};});
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const fmt2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function sums(){const r={home:0,office:0,later:0};
+  BASICS.forEach(b=>{if(b[6])r.later+=b[3];else r[b[0]]+=b[3];});
+  OPT.forEach(it=>{const s=sel[it.item],p=it.options[s.j].price||0;if(s.l)r.later+=p;else r[it.g]+=p;});return r;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sel));}catch(e){}}
+function preset(kind){OPT.forEach(it=>{let best=0;it.options.forEach((o,j)=>{const b=it.options[best];
+  if(kind==='cheap'&&o.price<b.price)best=j;
+  if(kind==='rated'){const r=o.rating==null?-1:o.rating,rb=b.rating==null?-1:b.rating;if(r>rb||(r===rb&&o.price<b.price))best=j;}});
+  sel[it.item]={j:kind==='rec'?(it.pick||0):best,l:kind==='rec'?!!it.later:sel[it.item].l};});save();render();}
+function stars(o){if(o.rating==null)return '<span class="meta">no rating found</span>';
+  return `<span class="stars">★ ${Number(o.rating).toFixed(1)}</span>${o.reviews?` <span class="meta">(${Number(o.reviews).toLocaleString('en-US')})</span>`:''}`;}
+function budget(){const s=sums(),h=(s.home+s.office)*(1+TAX),left=CAP-h,pct=Math.min(100,h/CAP*100);
+  return `<div class="budget"><div class="bnum"><div><span>Buying now, home + office (with tax)</span><b>${fmt(h)}</b></div>
+  <div><span>Microsoft allowance</span><b>${fmt(CAP)}</b></div><div><span>${left>=0?'Left over':'Over by'}</span><b style="color:${left>=0?'var(--accent)':'var(--warm)'}">${fmt(Math.abs(left))}</b></div></div>
+  <div class="bar ${left<0?'over':''}" role="img" aria-label="${Math.round(pct)} percent of the allowance used"><i style="width:${pct}%"></i></div>
+  <div class="bnum"><div><span>Home part</span><b>${fmt(s.home*(1+TAX))}</b></div><div><span>Office part</span><b>${fmt(s.office*(1+TAX))}</b></div><div><span>Marked "later" (with tax)</span><b>${fmt(s.later*(1+TAX))}</b></div></div></div>`;}
+function itemHead(it){const s=sel[it.item],o=it.options[s.j];const k=OPT.indexOf(it);
+  return `<b>${esc(it.item)}</b><span><span class="ihp">${esc(o.retailer)} · ${fmt2(o.price)}</span> <label class="lat"><input type="checkbox" data-later="${k}" ${s.l?'checked':''}> Later</label></span>`;}
+function render(){if(!OPT.length){el.innerHTML='<h2>Shopping list</h2><p class="fine">Options are loading.</p>';return;}
+  let h=`<h2>Shopping list</h2><p>Pick one option for each piece and the totals update. Prices include Redmond's 10.4% sales tax in the totals, so that's what you'd actually pay. Everything, home and office, is counted against Microsoft's $6,000 allowance ($5,000 furniture + $1,000 miscellaneous). Essentials come first. Items marked <b>Later</b> wait for a paycheck or two; untick one to buy it now.</p>
+  <div id="bud">${budget()}</div>
+  <div class="ctrl"><span class="fine">Quick picks:</span><button class="tool" data-p="rec">Our picks</button><button class="tool" data-p="cheap">Cheapest</button><button class="tool" data-p="rated">Best rated</button></div>`;
+  const rooms=[];OPT.forEach(it=>{if(!rooms.includes(it.room))rooms.push(it.room);});
+  rooms.forEach(r=>{h+=`<h3 class="room">${esc(r)}</h3>`;OPT.filter(it=>it.room===r).forEach(it=>{const k=OPT.indexOf(it),s=sel[it.item];
+    h+=`<div class="item"><div class="ih">${itemHead(it)}</div><div class="opts">`;
+    it.options.forEach((op,j)=>{h+=`<label class="opt" aria-pressed="${j===s.j}"><input type="radio" class="vh" name="it${k}" value="${j}" data-k="${k}" ${j===s.j?'checked':''}>
+      ${j===(it.pick||0)?'<span class="tag">Our pick</span>':''}<span class="rt">${esc(op.retailer)}</span><span class="nm">${esc(op.name)}</span>
+      <span class="meta"><span class="sw" style="background:${esc(op.hex||'#ccc')}"></span>${esc(op.color)}</span>
+      <span class="meta">${esc(op.size)}</span><span class="meta">${esc(op.why)}</span>
+      <span class="row"><span>${stars(op)}</span><span class="pr">${op.approx?'~':''}${fmt2(op.price)}</span></span>
+      ${op.url?`<a href="${esc(op.url)}" target="_blank" rel="noopener" class="meta">View at ${esc(op.retailer)} ↗</a>`:''}</label>`;});
+    h+='</div></div>';});});
+  h+=`<h3 class="room">Basics (one good option each)</h3><ul class="basics">`;
+  BASICS.forEach(b=>{h+=`<li><b>${esc(b[1])}</b>: <a href="${b[5]}" target="_blank" rel="noopener">${esc(b[2])}</a> · ${b[4]?'about ':''}${fmt2(b[3])}${b[6]?' · later':''}${b[0]==='office'?' · office':''}</li>`;});
+  h+=`</ul><ul class="fine">
+  <li>Prices were checked November 23–24, 2026. "~" or "about" means the store page couldn't be checked directly. Ratings come from the store or a review site. Pottery Barn and West Elm don't show ratings on their pages.</li>
+  <li>Buy in Washington. Things bought in Oregon within 90 days of moving still owe Washington use tax.</li>
+  <li>Black Friday (November 27) is a good time for the gaming chair, TV and monitor. Several prices here are Black Friday sale prices and may go up after.</li>
+  <li>Your picks are remembered in this browser. Your fiancée's picks stay separate in hers.</li><li>Keep every receipt for the relocation claim.</li></ul>`;
+  el.innerHTML=h;}
+el.addEventListener('change',e=>{const t=e.target;
+  if(t.matches('input.vh')){const it=OPT[+t.dataset.k];sel[it.item].j=+t.value;
+    t.closest('.opts').querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x.contains(t)?'true':'false'));}
+  else if(t.dataset.later!=null){const it=OPT[+t.dataset.later];sel[it.item].l=t.checked;}
+  else return;
+  save();const it=OPT[+(t.dataset.k||t.dataset.later)],o=it.options[sel[it.item].j];
+  t.closest('.item').querySelector('.ihp').textContent=`${o.retailer} · ${fmt2(o.price)}`;
+  document.getElementById('bud').innerHTML=budget();});
+el.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p)preset(p.dataset.p);});
+render();
+})();
+</script>
+
+</html>
