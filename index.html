@@ -813,7 +813,7 @@ function budget(){const s=sums(),h=(s.home+s.office)*(1+TAX),left=CAP-h,pct=Math
 function itemHead(it){const s=sel[it.item],o=it.options[s.j];const k=OPT.indexOf(it);
   return `<b>${esc(it.item)}</b><span><span class="ihp">${esc(o.retailer)} · ${fmt2(o.price)}</span> <label class="lat"><input type="checkbox" data-later="${k}" ${s.l?'checked':''}> Later</label></span>`;}
 function render(){if(!OPT.length){el.innerHTML='<h2>Shopping list</h2><p class="fine">Options are loading.</p>';return;}
-  let h=`<h2>Shopping list</h2><p>Pick one option for each piece and the totals update. Prices include Redmond's 10.4% sales tax in the totals, so that's what you'd actually pay. Everything, home and office, is counted against Microsoft's $6,000 allowance ($5,000 furniture + $1,000 miscellaneous). Essentials come first. Items marked <b>Later</b> wait for a paycheck or two; untick one to buy it now.</p>
+  let h=`<h2>Shopping list</h2><p>Pick one option for each piece and the totals update. Prices include Redmond's 10.4% sales tax in the totals, so that's what you'd actually pay. Everything, home and office, is compared with Microsoft's $6,000 relocation payment ($5,000 furniture + $1,000 miscellaneous). It's paid to you as a lump sum, so no receipts are needed. Essentials come first. Items marked <b>Later</b> wait for a paycheck or two; untick one to buy it now.</p>
   <div id="bud">${budget()}</div>
   <div class="ctrl"><span class="fine">Quick picks:</span><button class="tool" data-p="rec">Our picks</button><button class="tool" data-p="cheap">Cheapest</button><button class="tool" data-p="rated">Best rated</button></div>`;
   const rooms=[];OPT.forEach(it=>{if(!rooms.includes(it.room))rooms.push(it.room);});
@@ -832,7 +832,7 @@ function render(){if(!OPT.length){el.innerHTML='<h2>Shopping list</h2><p class="
   <li>Prices were checked November 23–24, 2026. "~" or "about" means the store page couldn't be checked directly. Ratings come from the store or a review site. Pottery Barn and West Elm don't show ratings on their pages.</li>
   <li>Buy in Washington. Things bought in Oregon within 90 days of moving still owe Washington use tax.</li>
   <li>Black Friday (November 27) is a good time for the gaming chair, TV and monitor. Several prices here are Black Friday sale prices and may go up after.</li>
-  <li>Your picks are remembered in this browser. Your fiancée's picks stay separate in hers.</li><li>Keep every receipt for the relocation claim.</li></ul>`;
+  <li>Your picks are remembered in this browser. Your fiancée's picks stay separate in hers.</li></ul>`;
   el.innerHTML=h;}
 el.addEventListener('change',e=>{const t=e.target;
   if(t.matches('input.vh')){const it=OPT[+t.dataset.k];sel[it.item].j=+t.value;
